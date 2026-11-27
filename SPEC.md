@@ -313,8 +313,8 @@ lib/
 
 **Phase 4: on your phone**
 
-- [ ] App icon and manifest (standalone display, theme color)
-- [ ] Service worker for offline use
+- [x] App icon and manifest (standalone display, theme color)
+- [x] Service worker for offline use
 - [ ] Push to GitHub, deploy on Vercel, open in Safari, Add to Home Screen
 - [ ] Test a full lesson in airplane mode
 

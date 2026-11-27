@@ -13,11 +13,13 @@
     "test": "tsx --test lib/progress-core.test.ts lib/learning.test.ts"
   },
   "dependencies": {
+    "@serwist/turbopack": "^9.6.0",
     "lucide-react": "^1.82.0",
     "motion": "^14.14.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "serwist": "^9.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -25,6 +27,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
