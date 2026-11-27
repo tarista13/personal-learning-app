@@ -235,7 +235,7 @@ Lesson player --(after the last card)-->  Lesson complete  -->  back to Today
 | Explore | The 7 category tiles. Tapping one lists its courses with progress bars. System Design and AI Foundations show their paths in order, with later courses locked until the one before is done. |
 | Course | Title, description, the lesson list with checkmarks and minutes, and a Start or Continue button. |
 | Lesson player | Full screen. Segmented progress bar at the top. Tap the right side or swipe left to advance, tap the left side to go back, X to close (progress is kept). Quiz cards give instant feedback and the explanation. Deeper cards show a "Go deeper" button or let you skip. Reflect cards have a text box. Ends with a Lesson complete screen: minutes, streak, and the next lesson. |
-| Review | The same player, with only the cards due today: quiz questions you missed and recap points, spaced out over days. |
+| Review | The same player, with only the cards due today: quiz questions you missed, sort and match cards you made mistakes on, and each finished lesson's recap, spaced out over days. Each card shows which course and lesson it's from. |
 | Progress | Current and longest streak, minutes this week, lessons done per category, your reflection journal, and settings (daily goal, export and import a backup). |
 
 ## Saving progress
@@ -245,7 +245,7 @@ All progress lives in one localStorage entry, `learn-app:v1`, on your phone. Les
 ```json
 {
   "version": 1,
-  "settings": { "dailyGoalMinutes": 10 },
+  "settings": { "dailyGoalMinutes": 10, "lastExportedAt": "2026-11-20T09:00:00.000Z" },
   "streak": { "current": 4, "longest": 12, "lastActiveDate": "2026-11-27" },
   "days": { "2026-11-27": { "minutes": 8, "cards": 34 } },
   "lessons": {
@@ -264,8 +264,9 @@ Rules:
 
 - **Streak:** a day counts once you finish at least one lesson or review session.
 - **Minutes:** count only time spent in the player, and pause when the app goes to the background.
-- **Review spacing:** a missed quiz question is due the next day. Each correct answer in Review pushes it out 1 → 3 → 7 → 14 → 30 days. A miss sends it back to 1 day.
-- **Backup:** Export downloads this JSON as a file and Import restores it. Deleting the home-screen app erases its data, so export now and then.
+- **Review spacing:** a missed quiz question (or a sort or match card with a mistake) is due the next day, and a lesson's recap is due the day after you finish the lesson. Re-reading a recap in Review counts as a right answer. Each correct answer in Review pushes it out 1 → 3 → 7 → 14 → 30 days. A miss sends it back to 1 day.
+- **Reflections:** each reflect card keeps one journal entry; answering it again updates the entry, and clearing the text removes it.
+- **Backup:** Export downloads this JSON as a file (on iPhone, through the share sheet: "Save to Files") and Import restores it. Import checks the file first and keeps a copy of the replaced data in localStorage. `settings.lastExportedAt` records the last export so the Progress screen can remind you. Deleting the home-screen app erases its data, so export now and then.
 - **Last opened:** each lesson entry also keeps `updatedAt`, the last time it was opened. Continue uses it to pick the most recent lesson, and Discover uses it to find categories you haven't opened lately.
 - **Content updates:** progress is keyed by course, lesson and card ids, so new lessons can be added without touching saved progress.
 
@@ -327,11 +328,11 @@ lib/
 
 **Phase 5: the rest**
 
-- [ ] Review queue with the spacing rules
-- [ ] Reflect cards and the journal on Progress
-- [ ] Bars, timeline and quote visuals
-- [ ] Export and import backup
-- [ ] Dark mode
+- [x] Review queue with the spacing rules
+- [x] Reflect cards and the journal on Progress
+- [x] Bars, timeline and quote visuals
+- [x] Export and import backup
+- [x] Dark mode
 
 ## Prompt for generating lessons
 

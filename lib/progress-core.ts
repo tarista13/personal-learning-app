@@ -26,7 +26,13 @@ const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const ProgressSchema = z.object({
   version: z.literal(1),
-  settings: z.object({ dailyGoalMinutes: z.number().positive().max(240) }).default({ dailyGoalMinutes: 10 }),
+  settings: z
+    .object({
+      dailyGoalMinutes: z.number().positive().max(240),
+      /** When a backup was last exported (ISO). Added beyond the spec, for the "export now and then" reminder. */
+      lastExportedAt: z.string().optional(),
+    })
+    .default({ dailyGoalMinutes: 10 }),
   streak: z
     .object({ current: z.number().int().min(0), longest: z.number().int().min(0), lastActiveDate: Day.nullable() })
     .default({ current: 0, longest: 0, lastActiveDate: null }),
@@ -96,6 +102,9 @@ export function recordCardView(p: Progress, key: string, cardId: string, now: Da
   };
 }
 
+/** A card seen outside a lesson (in Review) still counts toward today's cards. */
+export const countCardView = (p: Progress, now: Date): Progress => ({ ...p, days: bumpDay(p, dayString(now), { cards: 1 }) });
+
 /** Time spent in the player. */
 export function addMinutes(p: Progress, minutes: number, now: Date): Progress {
   if (minutes <= 0) return p;
@@ -111,25 +120,81 @@ export function markActiveDay(p: Progress, now: Date): Progress {
   return { ...p, streak: { current: next, longest: Math.max(longest, next), lastActiveDate: today } };
 }
 
-/** Finishing a lesson keeps the first completion date and clears the resume point. */
-export function completeLesson(p: Progress, key: string, now: Date): Progress {
+/**
+ * Finishing a lesson keeps the first completion date and clears the resume point.
+ * `reviewCards` (the lesson's recap) are scheduled for Review tomorrow, unless already queued.
+ */
+export function completeLesson(p: Progress, key: string, now: Date, reviewCards: string[] = []): Progress {
   const prev = p.lessons[key];
+  const queued = new Set(p.review.map((r) => r.card));
+  const tomorrow = addDays(dayString(now), 1);
   const withLesson: Progress = {
     ...p,
     lessons: {
       ...p.lessons,
       [key]: { lastCardId: null, completedAt: prev?.completedAt ?? now.toISOString(), updatedAt: now.toISOString() },
     },
+    review: [
+      ...p.review,
+      ...reviewCards.filter((c) => !queued.has(c)).map((card) => ({ card, due: tomorrow, intervalDays: 1 })),
+    ],
   };
   return markActiveDay(withLesson, now);
 }
 
-/** A missed quiz question is due tomorrow (SPEC.md › Review spacing). Missing it again resets it to 1 day. */
-export function recordQuizMiss(p: Progress, card: string, now: Date): Progress {
+// ---------- Review (SPEC.md › Review spacing) ----------
+
+/** Days until a card comes back after each correct answer in Review. */
+export const REVIEW_LADDER = [1, 3, 7, 14, 30] as const;
+
+/** A missed exercise (quiz, sort or match) is due tomorrow. Missing it again resets it to 1 day. */
+export function recordMiss(p: Progress, card: string, now: Date): Progress {
   const entry = { card, due: addDays(dayString(now), 1), intervalDays: 1 };
-  const rest = p.review.filter((r) => r.card !== card);
-  return { ...p, review: [...rest, entry] };
+  return { ...p, review: [...p.review.filter((r) => r.card !== card), entry] };
 }
+
+/** Answering in Review: right pushes it out 1 → 3 → 7 → 14 → 30 days (then stays at 30); wrong goes back to 1 day. */
+export function recordReviewResult(p: Progress, card: string, correct: boolean, now: Date): Progress {
+  const entry = p.review.find((r) => r.card === card);
+  if (!entry) return correct ? p : recordMiss(p, card, now);
+  if (!correct) return recordMiss(p, card, now);
+  const next = REVIEW_LADDER.find((d) => d > entry.intervalDays) ?? REVIEW_LADDER[REVIEW_LADDER.length - 1];
+  return {
+    ...p,
+    review: p.review.map((r) => (r.card === card ? { card, due: addDays(dayString(now), next), intervalDays: next } : r)),
+  };
+}
+
+/** Streak rule: finishing a review session counts for the day, like finishing a lesson. */
+export const completeReviewSession = (p: Progress, now: Date) => markActiveDay(p, now);
+
+/** Cards due today or earlier, oldest first. */
+export function dueReviewCards(p: Progress, now: Date): string[] {
+  const today = dayString(now);
+  return p.review
+    .filter((r) => r.due <= today)
+    .sort((a, b) => a.due.localeCompare(b.due))
+    .map((r) => r.card);
+}
+
+// ---------- Reflections and settings ----------
+
+/** One journal entry per reflect card: answering again updates it; clearing the text removes it. */
+export function saveReflection(p: Progress, card: string, text: string, now: Date): Progress {
+  const rest = p.reflections.filter((r) => r.card !== card);
+  if (!text.trim()) return { ...p, reflections: rest };
+  return { ...p, reflections: [...rest, { card, date: dayString(now), text }] };
+}
+
+export const markExported = (p: Progress, now: Date): Progress => ({
+  ...p,
+  settings: { ...p.settings, lastExportedAt: now.toISOString() },
+});
+
+export const setDailyGoal = (p: Progress, minutes: number): Progress => ({
+  ...p,
+  settings: { ...p.settings, dailyGoalMinutes: minutes },
+});
 
 // ---------- Reads ----------
 
@@ -142,9 +207,15 @@ export function currentStreak(p: Progress, now: Date): number {
 
 export const minutesToday = (p: Progress, now: Date) => p.days[dayString(now)]?.minutes ?? 0;
 
-export const reviewDueCount = (p: Progress, now: Date) => {
+export const reviewDueCount = (p: Progress, now: Date) => dueReviewCards(p, now).length;
+
+/** Minutes for each of the last 7 days, oldest first, ending today. */
+export function minutesThisWeek(p: Progress, now: Date): { day: string; minutes: number }[] {
   const today = dayString(now);
-  return p.review.filter((r) => r.due <= today).length;
-};
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = addDays(today, i - 6);
+    return { day, minutes: p.days[day]?.minutes ?? 0 };
+  });
+}
 
 export const isLessonDone = (p: Progress, key: string) => !!p.lessons[key]?.completedAt;

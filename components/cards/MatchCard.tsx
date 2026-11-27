@@ -61,8 +61,8 @@ export function MatchCard({
             : isPicked
               ? "border-(--accent) bg-(--accent)/10"
               : isWrong
-                ? "border-rose-300 bg-white"
-                : "border-neutral-200 bg-white active:scale-[0.98]"
+                ? "border-rose-300 bg-surface"
+                : "border-neutral-200 bg-surface active:scale-[0.98]"
         }`}
       >
         <span>{text}</span>
@@ -88,7 +88,7 @@ export function MatchCard({
               <span className="font-semibold text-emerald-600">All matched. </span>
               {state.mistakes === 0 ? "No mistakes." : `${state.mistakes} wrong ${state.mistakes === 1 ? "try" : "tries"} along the way.`}
             </p>
-            <button type="button" onClick={onContinue} className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-white active:scale-[0.98]">
+            <button type="button" onClick={onContinue} className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-neutral-50 active:scale-[0.98]">
               Continue
             </button>
           </motion.div>

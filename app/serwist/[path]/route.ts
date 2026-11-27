@@ -12,6 +12,7 @@ const pages = [
   "/",
   "/explore",
   "/review",
+  "/review/session",
   "/progress",
   "/~offline",
   ...getCategories().map((c) => `/explore/${c.id}`),

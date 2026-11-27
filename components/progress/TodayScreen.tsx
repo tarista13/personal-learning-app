@@ -132,7 +132,7 @@ export function TodayScreen() {
           </span>
         </span>
         {due > 0 && (
-          <span className="rounded-full bg-neutral-900 px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">{due}</span>
+          <span className="rounded-full bg-neutral-900 px-2.5 py-0.5 text-sm font-semibold text-neutral-50 tabular-nums">{due}</span>
         )}
         <ChevronRight size={20} className="text-neutral-400" aria-hidden />
       </Link>

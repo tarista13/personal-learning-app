@@ -1,33 +1,13 @@
 "use client";
-import { useEffect, useRef } from "react";
 import { PenLine } from "lucide-react";
 import type { CardOf } from "@/lib/schema";
+import { getProgress, updateProgress } from "@/lib/progress";
+import { saveReflection } from "@/lib/progress-core";
 
-// Phase 1 stores drafts under a temporary key. Phase 5 moves answers into
-// `reflections` in the main `learn-app:v1` store and shows them in the journal.
-const DRAFTS_KEY = "learn-app:reflection-drafts";
-
-function readDrafts(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(DRAFTS_KEY) ?? "{}");
-  } catch {
-    return {};
-  }
-}
-
+/** A personal prompt. The answer is saved to the journal (Progress tab) on this phone as you type. */
 export function ReflectCard({ card, cardKey }: { card: CardOf<"reflect">; cardKey: string }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  // Uncontrolled textarea: fill it from storage after mount so server and client HTML match.
-  useEffect(() => {
-    if (ref.current) ref.current.value = readDrafts()[cardKey] ?? "";
-  }, [cardKey]);
-
-  const save = (text: string) => {
-    const drafts = readDrafts();
-    drafts[cardKey] = text;
-    localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts));
-  };
+  // The player only renders once progress has loaded, so reading it here is safe.
+  const saved = getProgress().reflections.find((r) => r.card === cardKey)?.text ?? "";
 
   return (
     <div className="flex flex-1 flex-col justify-center gap-5">
@@ -39,14 +19,17 @@ export function ReflectCard({ card, cardKey }: { card: CardOf<"reflect">; cardKe
         <h2 className="text-2xl font-bold tracking-tight text-balance">{card.prompt}</h2>
       </div>
       <textarea
-        ref={ref}
+        defaultValue={saved}
         rows={4}
-        onChange={(e) => save(e.target.value)}
+        onChange={(e) => {
+          const text = e.target.value;
+          updateProgress((p) => saveReflection(p, cardKey, text, new Date()));
+        }}
         placeholder="A sentence or two…"
         aria-label={card.prompt}
-        className="w-full resize-none rounded-2xl border-2 border-neutral-200 bg-white p-4 text-[16px] leading-relaxed outline-none focus:border-(--accent)"
+        className="w-full resize-none rounded-2xl border-2 border-neutral-200 bg-surface p-4 text-[16px] leading-relaxed outline-none focus:border-(--accent)"
       />
-      <p className="text-xs text-neutral-400">Saved on this phone only.</p>
+      <p className="text-xs text-neutral-400">Saved to your journal on this phone only.</p>
     </div>
   );
 }

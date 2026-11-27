@@ -1,6 +1,6 @@
 // Build-time content access for server components. Validates once and caches.
 import { loadContent, type LoadedContent } from "./load-content";
-import type { Course } from "./schema";
+import type { Card, Course } from "./schema";
 import type { Catalog } from "./learning";
 
 let cache: LoadedContent | null = null;
@@ -67,3 +67,41 @@ export const getCatalog = (): Catalog => ({
     lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, minutes: l.minutes, cardIds: l.cards.map((card) => card.id) })),
   })),
 });
+
+/** Card types that can come back in Review. */
+export const REVIEWABLE_TYPES = new Set<Card["type"]>(["quiz", "match", "sort", "recap"]);
+
+export type Reviewable = { card: Card; color: string; label: string };
+
+/**
+ * Every card that can come back in Review, keyed "courseId/lessonId/cardId". The Review session
+ * looks up the due ones here (progress only stores the keys).
+ */
+export function getReviewables(): Record<string, Reviewable> {
+  const out: Record<string, Reviewable> = {};
+  for (const course of content().courses) {
+    const color = getCategory(course.category)!.color;
+    for (const lesson of course.lessons) {
+      for (const card of lesson.cards) {
+        if (REVIEWABLE_TYPES.has(card.type)) {
+          out[`${course.id}/${lesson.id}/${card.id}`] = { card, color, label: `${course.title} · ${lesson.title}` };
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** Reflect prompts keyed "courseId/lessonId/cardId", so the journal can show what each answer was for. */
+export function getReflectPrompts(): Record<string, { prompt: string; label: string; color: string }> {
+  const out: Record<string, { prompt: string; label: string; color: string }> = {};
+  for (const course of content().courses) {
+    const color = getCategory(course.category)!.color;
+    for (const lesson of course.lessons) {
+      for (const card of lesson.cards) {
+        if (card.type === "reflect") out[`${course.id}/${lesson.id}/${card.id}`] = { prompt: card.prompt, label: `${course.title} · ${lesson.title}`, color };
+      }
+    }
+  }
+  return out;
+}

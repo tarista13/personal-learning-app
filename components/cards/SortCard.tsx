@@ -78,13 +78,13 @@ export function SortCard({
                 &ldquo;{card.items[last].text}&rdquo; is <span className="font-semibold">{card.groups[card.items[last].group]}</span>.
                 {card.items[last].why ? ` ${card.items[last].why}` : ""}
               </p>
-              <button type="button" onClick={acknowledge} className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-white active:scale-[0.98]">
+              <button type="button" onClick={acknowledge} className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-neutral-50 active:scale-[0.98]">
                 Next
               </button>
             </motion.div>
           ) : current ? (
             <motion.div key={`item-${answers.length}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="flex flex-col gap-3">
-              <div className="rounded-2xl border-2 border-neutral-200 bg-white p-4 text-center text-[16px] leading-snug font-medium">
+              <div className="rounded-2xl border-2 border-neutral-200 bg-surface p-4 text-center text-[16px] leading-snug font-medium">
                 {current.text}
               </div>
               <div className="grid grid-cols-2 gap-2.5">
@@ -111,7 +111,7 @@ export function SortCard({
                 </span>{" "}
                 {right === card.items.length ? "Nicely sorted." : "The groups above show where each one belongs."}
               </p>
-              <button type="button" onClick={onContinue} className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-white active:scale-[0.98]">
+              <button type="button" onClick={onContinue} className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-neutral-50 active:scale-[0.98]">
                 Continue
               </button>
             </motion.div>

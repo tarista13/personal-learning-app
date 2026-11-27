@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   addDays, addMinutes, completeLesson, currentStreak, dayString, emptyProgress, minutesToday,
-  parseProgress, recordCardView, recordQuizMiss, reviewDueCount,
+  parseProgress, recordCardView, recordMiss, reviewDueCount,
 } from "./progress-core";
 
 // Local-time dates, as on the phone.
@@ -68,12 +68,12 @@ test("minutes and cards add up per day", () => {
 });
 
 test("a missed quiz question is due tomorrow; missing it again resets to 1 day", () => {
-  let p = recordQuizMiss(emptyProgress(), "c/a/q-1", at("2026-11-27"));
+  let p = recordMiss(emptyProgress(), "c/a/q-1", at("2026-11-27"));
   assert.deepEqual(p.review, [{ card: "c/a/q-1", due: "2026-11-28", intervalDays: 1 }]);
   assert.equal(reviewDueCount(p, at("2026-11-27")), 0);
   assert.equal(reviewDueCount(p, at("2026-11-28")), 1);
   p = { ...p, review: [{ card: "c/a/q-1", due: "2026-12-10", intervalDays: 7 }] };
-  p = recordQuizMiss(p, "c/a/q-1", at("2026-12-01"));
+  p = recordMiss(p, "c/a/q-1", at("2026-12-01"));
   assert.deepEqual(p.review, [{ card: "c/a/q-1", due: "2026-12-02", intervalDays: 1 }]);
 });
 
@@ -92,4 +92,53 @@ test("parseProgress: accepts the spec's example, fills defaults, rejects junk", 
   assert.equal(parseProgress("not json"), null);
   assert.equal(parseProgress('{"version":2}'), null);
   assert.equal(parseProgress(null), null);
+});
+
+import { dueReviewCards, minutesThisWeek, recordReviewResult, saveReflection, setDailyGoal } from "./progress-core";
+
+test("review spacing: right answers climb 1 → 3 → 7 → 14 → 30 and stay there; a miss resets", () => {
+  let p = recordMiss(emptyProgress(), "c/a/q", at("2026-11-27"));
+  const intervals: number[] = [];
+  let day = "2026-11-28";
+  for (let i = 0; i < 6; i++) {
+    assert.deepEqual(dueReviewCards(p, at(day)), ["c/a/q"]);
+    p = recordReviewResult(p, "c/a/q", true, at(day));
+    intervals.push(p.review[0].intervalDays);
+    assert.deepEqual(dueReviewCards(p, at(day)), []);
+    day = p.review[0].due;
+  }
+  assert.deepEqual(intervals, [3, 7, 14, 30, 30, 30]);
+  p = recordReviewResult(p, "c/a/q", false, at(day));
+  assert.deepEqual(p.review[0], { card: "c/a/q", due: addDays(day, 1), intervalDays: 1 });
+});
+
+test("finishing a lesson schedules its recap for tomorrow once; review session counts for the streak", () => {
+  let p = completeLesson(emptyProgress(), "c/a", at("2026-11-27"), ["c/a/recap"]);
+  assert.deepEqual(p.review, [{ card: "c/a/recap", due: "2026-11-28", intervalDays: 1 }]);
+  p = recordReviewResult(p, "c/a/recap", true, at("2026-11-28"));
+  p = completeLesson(p, "c/a", at("2026-11-28"), ["c/a/recap"]); // redoing the lesson doesn't reset it
+  assert.equal(p.review[0].intervalDays, 3);
+  assert.deepEqual(dueReviewCards(p, at("2026-11-30")), []);
+  assert.deepEqual(dueReviewCards(p, at("2026-12-01")), ["c/a/recap"]);
+});
+
+test("due cards come oldest first and include overdue ones", () => {
+  let p = recordMiss(emptyProgress(), "x", at("2026-11-27"));
+  p = recordMiss(p, "y", at("2026-11-20"));
+  assert.deepEqual(dueReviewCards(p, at("2026-12-05")), ["y", "x"]);
+});
+
+test("reflections: one per card, updated in place, removed when cleared; goal setting; week minutes", () => {
+  let p = saveReflection(emptyProgress(), "c/a/r", "First thought", at("2026-11-27"));
+  p = saveReflection(p, "c/a/r", "Second thought", at("2026-11-28"));
+  assert.deepEqual(p.reflections, [{ card: "c/a/r", date: "2026-11-28", text: "Second thought" }]);
+  p = saveReflection(p, "c/a/r", "   ", at("2026-11-28"));
+  assert.deepEqual(p.reflections, []);
+  assert.equal(setDailyGoal(p, 20).settings.dailyGoalMinutes, 20);
+  p = addMinutes(p, 4, at("2026-11-25"));
+  const week = minutesThisWeek(p, at("2026-11-27"));
+  assert.equal(week.length, 7);
+  assert.equal(week[0].day, "2026-11-21");
+  assert.equal(week[6].day, "2026-11-27");
+  assert.equal(week[4].minutes, 4);
 });

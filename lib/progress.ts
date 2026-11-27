@@ -35,6 +35,16 @@ export function updateProgress(change: (p: Progress) => Progress) {
   listeners.forEach((l) => l());
 }
 
+/**
+ * Replace all progress (importing a backup). The current data is kept in a separate
+ * localStorage entry first, so an import can't silently destroy anything.
+ */
+export function replaceProgress(next: Progress) {
+  const current = localStorage.getItem(STORAGE_KEY);
+  if (current) localStorage.setItem(`${STORAGE_KEY}:before-import-${Date.now()}`, current);
+  updateProgress(() => next);
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   // Another tab changed it (mostly useful when testing in a desktop browser).

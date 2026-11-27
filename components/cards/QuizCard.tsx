@@ -29,10 +29,10 @@ export function QuizCard({
         {card.options.map((option, i) => {
           const isAnswer = i === card.answer;
           const isChosen = i === chosen;
-          let style = "border-neutral-200 bg-white";
+          let style = "border-neutral-200 bg-surface";
           if (answered && isAnswer) style = "border-emerald-500 bg-emerald-50 text-emerald-900";
           else if (answered && isChosen) style = "border-rose-400 bg-rose-50 text-rose-900";
-          else if (answered) style = "border-neutral-200 bg-white opacity-50";
+          else if (answered) style = "border-neutral-200 bg-surface opacity-50";
           return (
             <motion.button
               key={i}
@@ -65,7 +65,7 @@ export function QuizCard({
             <button
               type="button"
               onClick={onContinue}
-              className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-white active:scale-[0.98]"
+              className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-neutral-50 active:scale-[0.98]"
             >
               Continue
             </button>

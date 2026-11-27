@@ -77,7 +77,7 @@ export function ScenarioCard({
             {state.chosen.length < card.choices.length && (
               <p className="text-sm text-neutral-500">Tap the other choices to see how they&apos;d play out.</p>
             )}
-            <button type="button" onClick={onContinue} className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-white active:scale-[0.98]">
+            <button type="button" onClick={onContinue} className="rounded-2xl bg-neutral-900 px-5 py-3.5 font-semibold text-neutral-50 active:scale-[0.98]">
               Continue
             </button>
           </motion.div>

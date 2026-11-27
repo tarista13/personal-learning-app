@@ -4,7 +4,9 @@ import { StatVisual } from "./StatVisual";
 import { StepsVisual } from "./StepsVisual";
 import { CompareVisual } from "./CompareVisual";
 import { DiagramVisual } from "./DiagramVisual";
-import { PlaceholderVisual } from "./PlaceholderVisual";
+import { BarsVisual } from "./BarsVisual";
+import { TimelineVisual } from "./TimelineVisual";
+import { QuoteVisual } from "./QuoteVisual";
 
 export function Visual({ visual }: { visual: VisualT }) {
   switch (visual.kind) {
@@ -18,8 +20,11 @@ export function Visual({ visual }: { visual: VisualT }) {
       return <CompareVisual visual={visual} />;
     case "diagram":
       return <DiagramVisual visual={visual} />;
-    default:
-      // bars, timeline, quote: Phase 5
-      return <PlaceholderVisual visual={visual} />;
+    case "bars":
+      return <BarsVisual visual={visual} />;
+    case "timeline":
+      return <TimelineVisual visual={visual} />;
+    case "quote":
+      return <QuoteVisual visual={visual} />;
   }
 }
