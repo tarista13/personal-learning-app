@@ -1,0 +1,9 @@
+[
+  { "id": "technology-ai", "title": "Technology & AI", "icon": "cpu", "color": "#8B5CF6" },
+  { "id": "system-design", "title": "System Design", "icon": "network", "color": "#3B82F6" },
+  { "id": "philosophy", "title": "Philosophy", "icon": "landmark", "color": "#F59E0B" },
+  { "id": "finance", "title": "Money & Finance", "icon": "wallet", "color": "#10B981" },
+  { "id": "history", "title": "History", "icon": "scroll", "color": "#B45309" },
+  { "id": "personal-development", "title": "Personal Development", "icon": "sprout", "color": "#EC4899" },
+  { "id": "health", "title": "Health & Wellness", "icon": "heart-pulse", "color": "#EF4444" }
+]

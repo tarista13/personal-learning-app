@@ -1,0 +1,193 @@
+"use client";
+import { AnimatePresence, motion, type PanInfo } from "motion/react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { X } from "lucide-react";
+import type { Card } from "@/lib/schema";
+import { IntroCard } from "../cards/IntroCard";
+import { ConceptCard } from "../cards/ConceptCard";
+import { ExampleCard } from "../cards/ExampleCard";
+import { DeeperCard } from "../cards/DeeperCard";
+import { QuizCard } from "../cards/QuizCard";
+import { ReflectCard } from "../cards/ReflectCard";
+import { RecapCard } from "../cards/RecapCard";
+import { ProgressSegments } from "./ProgressSegments";
+import { LessonComplete } from "./LessonComplete";
+
+export type PlayerLesson = {
+  courseId: string;
+  courseTitle: string;
+  lessonId: string;
+  lessonTitle: string;
+  minutes: number;
+  color: string;
+  cards: Card[];
+};
+
+const SWIPE_DISTANCE = 60;
+const SWIPE_VELOCITY = 400;
+/** Taps on these never count as "next/back" taps. */
+const INTERACTIVE = "button, a, input, textarea, select, label, [data-no-nav]";
+
+export function LessonPlayer({ lesson }: { lesson: PlayerLesson }) {
+  const { cards } = lesson;
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [done, setDone] = useState(false);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [deeperOpen, setDeeperOpen] = useState<Record<string, boolean>>({});
+  const dragged = useRef(false);
+
+  const card = cards[index];
+  // You can't move past a quiz until you've answered it.
+  const blocked = card.type === "quiz" && quizAnswers[card.id] === undefined;
+
+  const next = useCallback(() => {
+    if (blocked) return;
+    setDirection(1);
+    if (index === cards.length - 1) setDone(true);
+    else setIndex((i) => i + 1);
+  }, [blocked, index, cards.length]);
+
+  const back = useCallback(() => {
+    if (index === 0) return;
+    setDirection(-1);
+    setIndex((i) => i - 1);
+  }, [index]);
+
+  // Arrow keys, handy when testing on a laptop.
+  useEffect(() => {
+    if (done) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest("textarea, input")) return;
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") back();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next, back, done]);
+
+  const onTap = (e: MouseEvent<HTMLDivElement>) => {
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
+    if ((e.target as HTMLElement).closest(INTERACTIVE)) return;
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    if (e.clientX - left < width / 3) back();
+    else next();
+  };
+
+  const onDragEnd = (_: unknown, info: PanInfo) => {
+    const { offset, velocity } = info;
+    if (offset.x < -SWIPE_DISTANCE || velocity.x < -SWIPE_VELOCITY) next();
+    else if (offset.x > SWIPE_DISTANCE || velocity.x > SWIPE_VELOCITY) back();
+  };
+
+  const restart = () => {
+    setQuizAnswers({});
+    setDeeperOpen({});
+    setDirection(-1);
+    setIndex(0);
+    setDone(false);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 flex flex-col bg-white text-neutral-900 select-none"
+      style={{ "--accent": lesson.color } as CSSProperties}
+    >
+      <header className="flex items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
+        <ProgressSegments total={cards.length} current={done ? cards.length : index} />
+        <Link
+          href="/"
+          aria-label="Close lesson"
+          className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-500 active:bg-neutral-100"
+        >
+          <X size={22} />
+        </Link>
+      </header>
+
+      {done ? (
+        <LessonComplete lesson={lesson} onRestart={restart} />
+      ) : (
+        <div className="relative flex flex-1 overflow-hidden" onClick={onTap}>
+          <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+            <motion.div
+              key={card.id}
+              custom={direction}
+              variants={{
+                enter: (d: number) => ({ x: d * 48, opacity: 0 }),
+                center: { x: 0, opacity: 1 },
+                exit: (d: number) => ({ x: d * -48, opacity: 0 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ type: "spring", stiffness: 380, damping: 36 }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.25}
+              dragSnapToOrigin
+              onDragStart={() => (dragged.current = true)}
+              onDragEnd={onDragEnd}
+              className="absolute inset-0 flex flex-col overflow-y-auto px-6 pt-4 pb-[max(env(safe-area-inset-bottom),1.5rem)]"
+            >
+              <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+                <CardView
+                  card={card}
+                  cardKey={`${lesson.courseId}/${lesson.lessonId}/${card.id}`}
+                  quizAnswer={quizAnswers[card.id]}
+                  onQuizAnswer={(i) => setQuizAnswers((a) => ({ ...a, [card.id]: i }))}
+                  deeperOpen={!!deeperOpen[card.id]}
+                  onDeeperOpen={() => setDeeperOpen((o) => ({ ...o, [card.id]: true }))}
+                  onNext={next}
+                />
+                {card.type !== "quiz" && card.type !== "deeper" && (
+                  <p className="pt-6 text-center text-xs text-neutral-300">
+                    {index === cards.length - 1 ? "Tap to finish" : "Tap or swipe to continue"}
+                  </p>
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CardView({
+  card,
+  cardKey,
+  quizAnswer,
+  onQuizAnswer,
+  deeperOpen,
+  onDeeperOpen,
+  onNext,
+}: {
+  card: Card;
+  cardKey: string;
+  quizAnswer: number | undefined;
+  onQuizAnswer: (i: number) => void;
+  deeperOpen: boolean;
+  onDeeperOpen: () => void;
+  onNext: () => void;
+}) {
+  switch (card.type) {
+    case "intro":
+      return <IntroCard card={card} />;
+    case "concept":
+      return <ConceptCard card={card} />;
+    case "example":
+      return <ExampleCard card={card} />;
+    case "deeper":
+      return <DeeperCard card={card} open={deeperOpen} onOpen={onDeeperOpen} onSkip={onNext} />;
+    case "quiz":
+      return <QuizCard card={card} chosen={quizAnswer} onChoose={onQuizAnswer} onContinue={onNext} />;
+    case "reflect":
+      return <ReflectCard card={card} cardKey={cardKey} />;
+    case "recap":
+      return <RecapCard card={card} />;
+  }
+}

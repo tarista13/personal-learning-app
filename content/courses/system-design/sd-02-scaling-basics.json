@@ -1,0 +1,76 @@
+{
+  "id": "sd-02-scaling-basics",
+  "title": "Scaling Basics",
+  "subtitle": "What to do when one server isn't enough",
+  "category": "system-design",
+  "order": 2,
+  "prerequisites": ["sd-01-how-the-web-works"],
+  "level": "beginner",
+  "lessons": [
+    {
+      "id": "load-balancers",
+      "title": "Load Balancers",
+      "minutes": 5,
+      "cards": [
+        {
+          "id": "lb-1",
+          "type": "intro",
+          "headline": "One server, a million users",
+          "body": "Your app goes viral. One server can only handle so many requests at once. What now?",
+          "visual": { "kind": "icon", "icon": "server-crash" }
+        },
+        {
+          "id": "lb-2",
+          "type": "concept",
+          "headline": "Spread the work out",
+          "body": "A load balancer sits in front of several servers and sends each request to one that has room.",
+          "visual": {
+            "kind": "diagram",
+            "nodes": [
+              { "id": "users", "label": "Users", "icon": "users" },
+              { "id": "lb", "label": "Load balancer", "icon": "split", "highlight": true },
+              { "id": "s1", "label": "Server 1", "icon": "server" },
+              { "id": "s2", "label": "Server 2", "icon": "server" },
+              { "id": "s3", "label": "Server 3", "icon": "server" }
+            ],
+            "edges": [["users", "lb"], ["lb", "s1"], ["lb", "s2"], ["lb", "s3"]]
+          }
+        },
+        {
+          "id": "lb-3",
+          "type": "concept",
+          "headline": "How it picks a server",
+          "body": "Round robin takes turns. Least connections picks whichever server is least busy.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "Round robin", "points": ["Simple", "Ignores how busy a server is"] },
+            "right": { "title": "Least connections", "points": ["Adapts to load", "Has to track every server"] }
+          }
+        },
+        {
+          "id": "lb-4",
+          "type": "deeper",
+          "headline": "Health checks",
+          "body": "The load balancer pings each server every few seconds and stops sending traffic to any that don't answer."
+        },
+        {
+          "id": "lb-5",
+          "type": "quiz",
+          "question": "Server 2 crashes. What does the load balancer do?",
+          "options": ["Sends errors to users", "Stops routing to Server 2", "Restarts Server 2"],
+          "answer": 1,
+          "explanation": "Health checks notice the server is down, so requests go to the healthy servers instead."
+        },
+        {
+          "id": "lb-6",
+          "type": "recap",
+          "points": [
+            "A load balancer spreads requests across servers",
+            "An algorithm decides which server gets each request",
+            "Health checks route around failed servers"
+          ]
+        }
+      ]
+    }
+  ]
+}
