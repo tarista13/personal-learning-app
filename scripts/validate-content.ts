@@ -6,6 +6,7 @@ import path from "node:path";
 import { icons } from "lucide-react";
 import { loadContent, type ContentProblem } from "../lib/load-content";
 import type { Visual } from "../lib/schema";
+import { estimateMinutes } from "../lib/lesson-time";
 
 const toPascal = (kebab: string) =>
   kebab
@@ -41,6 +42,21 @@ for (const [name, file] of used) {
   }
 }
 
+// Lesson length: the `minutes` in the file should be close to what the content actually takes.
+const timing: string[] = [];
+for (const course of courses) {
+  for (const lesson of course.lessons) {
+    const est = estimateMinutes(lesson);
+    timing.push(`  ${course.id}/${lesson.id}: ${lesson.cards.length} cards, ~${est} min (file says ${lesson.minutes})`);
+    if (Math.abs(est - lesson.minutes) >= 2) {
+      warnings.push({
+        file: `content/courses/${course.category}/${course.id}.json`,
+        message: `lesson "${lesson.id}" says ${lesson.minutes} min but its content takes about ${est} min: add cards or change "minutes"`,
+      });
+    }
+  }
+}
+
 for (const w of warnings) console.warn(`warn  ${w.file}: ${w.message}`);
 
 if (problems.length) {
@@ -65,3 +81,4 @@ if (!fs.existsSync(target) || fs.readFileSync(target, "utf8") !== out) fs.writeF
 const lessons = courses.reduce((n, c) => n + c.lessons.length, 0);
 const cards = courses.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l.cards.length, 0), 0);
 console.log(`✓ Content OK: ${categories.length} categories, ${courses.length} courses, ${lessons} lessons, ${cards} cards, ${names.length} icons`);
+if (process.argv.includes("--times")) console.log(timing.join("\n"));

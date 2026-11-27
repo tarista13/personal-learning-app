@@ -13,6 +13,9 @@ import { DeeperCard } from "../cards/DeeperCard";
 import { QuizCard } from "../cards/QuizCard";
 import { ReflectCard } from "../cards/ReflectCard";
 import { RecapCard } from "../cards/RecapCard";
+import { MatchCard, matchDone, type MatchState } from "../cards/MatchCard";
+import { SortCard, sortDone, type SortState } from "../cards/SortCard";
+import { ScenarioCard, scenarioDone, type ScenarioState } from "../cards/ScenarioCard";
 import { ProgressSegments } from "./ProgressSegments";
 import { LessonComplete } from "./LessonComplete";
 
@@ -52,6 +55,8 @@ function Player({ lesson, initialIndex }: { lesson: PlayerLesson; initialIndex: 
   const [direction, setDirection] = useState(1);
   const [done, setDone] = useState(false);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  // Answers on match, sort and scenario cards, kept here so they survive swiping back.
+  const [cardStates, setCardStates] = useState<Record<string, unknown>>({});
   const [deeperOpen, setDeeperOpen] = useState<Record<string, boolean>>({});
   const [sessionMinutes, setSessionMinutes] = useState(0);
   const dragged = useRef(false);
@@ -60,7 +65,7 @@ function Player({ lesson, initialIndex }: { lesson: PlayerLesson; initialIndex: 
 
   const card = cards[index];
   // You can't move past a quiz until you've answered it.
-  const blocked = card.type === "quiz" && quizAnswers[card.id] === undefined;
+  const blocked = !isCardFinished(card, quizAnswers[card.id], cardStates[card.id]);
 
   // Save your place on every card (and count each card once per session toward today's total).
   useEffect(() => {
@@ -127,6 +132,7 @@ function Player({ lesson, initialIndex }: { lesson: PlayerLesson; initialIndex: 
   const restart = () => {
     setQuizAnswers({});
     setDeeperOpen({});
+    setCardStates({});
     setDirection(-1);
     setIndex(0);
     setDone(false);
@@ -181,9 +187,11 @@ function Player({ lesson, initialIndex }: { lesson: PlayerLesson; initialIndex: 
                   onQuizAnswer={(i) => answerQuiz(card, i)}
                   deeperOpen={!!deeperOpen[card.id]}
                   onDeeperOpen={() => setDeeperOpen((o) => ({ ...o, [card.id]: true }))}
+                  cardState={cardStates[card.id]}
+                  onCardState={(st) => setCardStates((all) => ({ ...all, [card.id]: st }))}
                   onNext={next}
                 />
-                {card.type !== "quiz" && card.type !== "deeper" && (
+                {!HAS_OWN_BUTTONS.has(card.type) && (
                   <p className="pt-6 text-center text-xs text-neutral-300">
                     {index === cards.length - 1 ? "Tap to finish" : "Tap or swipe to continue"}
                   </p>
@@ -197,6 +205,25 @@ function Player({ lesson, initialIndex }: { lesson: PlayerLesson; initialIndex: 
   );
 }
 
+/** Cards with their own Continue/Skip buttons, so the "tap to continue" hint is hidden. */
+const HAS_OWN_BUTTONS = new Set<Card["type"]>(["quiz", "deeper", "match", "sort", "scenario"]);
+
+/** Exercises must be finished before you can move on. */
+function isCardFinished(card: Card, quizAnswer: number | undefined, state: unknown): boolean {
+  switch (card.type) {
+    case "quiz":
+      return quizAnswer !== undefined;
+    case "match":
+      return matchDone(card, state as MatchState | undefined);
+    case "sort":
+      return sortDone(card, state as SortState | undefined);
+    case "scenario":
+      return scenarioDone(state as ScenarioState | undefined);
+    default:
+      return true;
+  }
+}
+
 function CardView({
   card,
   cardKey,
@@ -204,6 +231,8 @@ function CardView({
   onQuizAnswer,
   deeperOpen,
   onDeeperOpen,
+  cardState,
+  onCardState,
   onNext,
 }: {
   card: Card;
@@ -212,6 +241,8 @@ function CardView({
   onQuizAnswer: (i: number) => void;
   deeperOpen: boolean;
   onDeeperOpen: () => void;
+  cardState: unknown;
+  onCardState: (state: unknown) => void;
   onNext: () => void;
 }) {
   switch (card.type) {
@@ -229,5 +260,11 @@ function CardView({
       return <ReflectCard card={card} cardKey={cardKey} />;
     case "recap":
       return <RecapCard card={card} />;
+    case "match":
+      return <MatchCard card={card} state={cardState as MatchState | undefined} onChange={onCardState} onContinue={onNext} />;
+    case "sort":
+      return <SortCard card={card} state={cardState as SortState | undefined} onChange={onCardState} onContinue={onNext} />;
+    case "scenario":
+      return <ScenarioCard card={card} state={cardState as ScenarioState | undefined} onChange={onCardState} onContinue={onNext} />;
   }
 }

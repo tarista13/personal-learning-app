@@ -10,7 +10,7 @@
     "validate": "tsx scripts/validate-content.ts",
     "prebuild": "npm run validate",
     "predev": "npm run validate",
-    "test": "tsx --test lib/progress-core.test.ts lib/learning.test.ts"
+    "test": "tsx --test lib/progress-core.test.ts lib/learning.test.ts lib/lesson-time.test.ts"
   },
   "dependencies": {
     "@serwist/turbopack": "^9.6.0",

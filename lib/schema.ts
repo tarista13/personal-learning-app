@@ -93,6 +93,35 @@ const ReflectCard = z.strictObject({ id: Id, type: z.literal("reflect"), prompt:
 
 const RecapCard = z.strictObject({ id: Id, type: z.literal("recap"), points: z.array(Text).min(3).max(5) });
 
+/** Tap a term, then its meaning, until every pair is matched. */
+const MatchCard = z.strictObject({
+  id: Id,
+  type: z.literal("match"),
+  prompt: Text.optional(),
+  pairs: z.array(z.strictObject({ left: Text, right: Text })).min(3).max(5),
+});
+
+/** Put each item into one of two groups; wrong answers show why. */
+const SortCard = z.strictObject({
+  id: Id,
+  type: z.literal("sort"),
+  prompt: Text,
+  groups: z.tuple([Text, Text]),
+  items: z
+    .array(z.strictObject({ text: Text, group: z.union([z.literal(0), z.literal(1)]), why: Text.optional() }))
+    .min(3)
+    .max(6),
+});
+
+/** A situation with 2-3 choices. Each choice has its own outcome; there's no single right answer. */
+const ScenarioCard = z.strictObject({
+  id: Id,
+  type: z.literal("scenario"),
+  situation: Text,
+  prompt: Text,
+  choices: z.array(z.strictObject({ text: Text, outcome: Text })).min(2).max(3),
+});
+
 export const Card = z.discriminatedUnion("type", [
   textCard("intro"),
   textCard("concept"),
@@ -101,6 +130,9 @@ export const Card = z.discriminatedUnion("type", [
   QuizCard,
   ReflectCard,
   RecapCard,
+  MatchCard,
+  SortCard,
+  ScenarioCard,
 ]);
 
 // ---------- Courses ----------
@@ -151,6 +183,22 @@ export const Course = z
             path: [...path, "answer"],
             message: `answer index ${card.answer} is out of range for ${card.options.length} options`,
           });
+        }
+
+        if (card.type === "match") {
+          for (const side of ["left", "right"] as const) {
+            const texts = card.pairs.map((pair) => pair[side]);
+            if (new Set(texts).size !== texts.length) {
+              ctx.addIssue({ code: "custom", path: [...path, "pairs"], message: `match card has duplicate ${side} texts` });
+            }
+          }
+        }
+
+        if (card.type === "sort") {
+          const used = new Set(card.items.map((item) => item.group));
+          if (used.size < 2) {
+            ctx.addIssue({ code: "custom", path: [...path, "items"], message: "sort card needs items in both groups" });
+          }
         }
 
         if ("visual" in card && card.visual?.kind === "diagram") {

@@ -17,14 +17,38 @@
           "id": "lb-1",
           "type": "intro",
           "headline": "One server, a million users",
-          "body": "Your app goes viral. One server can only handle so many requests at once. What now?",
+          "body": "Your app goes viral overnight. A server can only handle so many requests at once, and yours is now swamped: pages time out and people give up. What now?",
           "visual": { "kind": "icon", "icon": "server-crash" }
+        },
+        {
+          "id": "lb-7",
+          "type": "concept",
+          "headline": "Bigger server, or more servers?",
+          "body": "Scaling vertically means moving to a bigger machine with more CPU and memory. Scaling horizontally means adding more machines that share the work. Big sites scale horizontally, because even the biggest machine has a limit.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "Vertical", "points": ["No code changes", "Hits a hard ceiling", "One machine down means the site is down"] },
+            "right": { "title": "Horizontal", "points": ["Room to keep growing", "Survives a server dying", "Needs a way to split the traffic"] }
+          }
+        },
+        {
+          "id": "lb-8",
+          "type": "sort",
+          "prompt": "Vertical or horizontal scaling?",
+          "groups": ["Vertical", "Horizontal"],
+          "items": [
+            { "text": "Move the app to a server with twice the memory", "group": 0 },
+            { "text": "Run three copies of the app on three servers", "group": 1 },
+            { "text": "Swap in a faster CPU", "group": 0, "why": "It's still one machine, just a stronger one." },
+            { "text": "Add servers for a big sale, remove them after", "group": 1, "why": "Changing how many machines share the work is horizontal." },
+            { "text": "Buy the biggest machine on the market", "group": 0, "why": "A bigger single machine is vertical, and it's where vertical scaling runs out." }
+          ]
         },
         {
           "id": "lb-2",
           "type": "concept",
           "headline": "Spread the work out",
-          "body": "A load balancer sits in front of several servers and sends each request to one that has room.",
+          "body": "A load balancer sits in front of several servers. Every request reaches the load balancer first, and it passes the request on to a server that has room. Users only ever see one address.",
           "visual": {
             "kind": "diagram",
             "nodes": [
@@ -41,7 +65,7 @@
           "id": "lb-3",
           "type": "concept",
           "headline": "How it picks a server",
-          "body": "Round robin takes turns. Least connections picks whichever server is least busy.",
+          "body": "The rule it uses is called an algorithm. Round robin takes turns: server 1, then 2, then 3, then back to 1. Least connections picks whichever server is handling the fewest requests right now.",
           "visual": {
             "kind": "compare",
             "left": { "title": "Round robin", "points": ["Simple", "Ignores how busy a server is"] },
@@ -49,10 +73,36 @@
           }
         },
         {
+          "id": "lb-11",
+          "type": "concept",
+          "headline": "Two more ways to choose",
+          "body": "IP hash turns each user's network address into a server number, so the same user keeps landing on the same server. Weighted round robin gives bigger servers more turns than smaller ones.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "IP hash", "points": ["Same user, same server", "Load can end up uneven"] },
+            "right": { "title": "Weighted", "points": ["Fits mixed server sizes", "Weights must be set by hand"] }
+          }
+        },
+        {
+          "id": "lb-10",
+          "type": "match",
+          "prompt": "Match each algorithm to how it picks",
+          "pairs": [
+            { "left": "Round robin", "right": "Takes turns in order" },
+            { "left": "Least connections", "right": "Picks the least busy server" },
+            { "left": "IP hash", "right": "Same user, same server" },
+            { "left": "Weighted", "right": "Bigger servers get more" }
+          ]
+        },
+        {
           "id": "lb-4",
-          "type": "deeper",
+          "type": "concept",
           "headline": "Health checks",
-          "body": "The load balancer pings each server every few seconds and stops sending traffic to any that don't answer."
+          "body": "Servers crash, so the load balancer keeps checking on them. Every few seconds it sends each server a small request, and any server that stops answering is taken out of rotation until it recovers.",
+          "visual": {
+            "kind": "steps",
+            "items": ["Ping each server every few seconds", "No answer: mark it unhealthy", "Stop sending it requests", "Answering again: add it back"]
+          }
         },
         {
           "id": "lb-5",
@@ -60,15 +110,61 @@
           "question": "Server 2 crashes. What does the load balancer do?",
           "options": ["Sends errors to users", "Stops routing to Server 2", "Restarts Server 2"],
           "answer": 1,
-          "explanation": "Health checks notice the server is down, so requests go to the healthy servers instead."
+          "explanation": "Health checks notice the server is down, so requests go to the healthy servers instead. Restarting it is someone else's job."
+        },
+        {
+          "id": "lb-12",
+          "type": "example",
+          "headline": "Surviving a big sale",
+          "body": "An online shop expects several times its normal traffic on a sale day. It adds servers behind its load balancer before the sale and removes them afterwards, paying only for what it uses. Doing this automatically based on traffic is called autoscaling.",
+          "visual": {
+            "kind": "steps",
+            "items": ["Traffic starts climbing", "Add servers behind the load balancer", "Sale ends, traffic drops", "Remove the extra servers"]
+          }
+        },
+        {
+          "id": "lb-13",
+          "type": "deeper",
+          "headline": "What if the load balancer fails?",
+          "body": "Then it becomes the single point of failure you were trying to avoid. Real setups run a pair: an active load balancer and a standby that takes over within seconds if the active one stops responding."
+        },
+        {
+          "id": "lb-14",
+          "type": "scenario",
+          "situation": "Your shop keeps each shopper's cart in the memory of whichever server they're on. Since you added a load balancer with round robin, people complain that their carts keep emptying.",
+          "prompt": "What would you do?",
+          "choices": [
+            {
+              "text": "Switch to IP hash so each shopper sticks to one server",
+              "outcome": "A quick fix that mostly works. But when a server dies, its shoppers lose their carts, and one busy server can't hand its users to the others."
+            },
+            {
+              "text": "Move carts into a shared database every server can read",
+              "outcome": "The usual long-term fix. Servers that keep no user data in memory are called stateless, and any stateless server can handle any request, so round robin works again."
+            },
+            {
+              "text": "Go back to one big server",
+              "outcome": "Carts work again, but you're back to a hard ceiling and a single point of failure. The next traffic spike puts you where you started."
+            }
+          ]
+        },
+        {
+          "id": "lb-15",
+          "type": "quiz",
+          "question": "You have two small servers and one twice as big. Which algorithm fits best?",
+          "options": ["Round robin", "Weighted round robin", "IP hash"],
+          "answer": 1,
+          "explanation": "Weighted round robin gives the big server twice as many turns, so each server gets work in proportion to its size."
         },
         {
           "id": "lb-6",
           "type": "recap",
           "points": [
+            "Horizontal scaling adds servers instead of buying a bigger one",
             "A load balancer spreads requests across servers",
-            "An algorithm decides which server gets each request",
-            "Health checks route around failed servers"
+            "An algorithm like round robin or least connections picks each server",
+            "Health checks route around failed servers",
+            "Stateless servers let any server handle any request"
           ]
         }
       ]

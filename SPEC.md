@@ -14,7 +14,7 @@ What it's for:
 Design rules that follow from that:
 
 1. **A daily stopping point.** You set a daily goal (default 10 minutes). Once you hit it, the app says you're done for today instead of offering more. There's no endless feed.
-2. **One idea per card.** A short headline, 1–3 sentences and one visual. Plain words, and a term gets defined the first time it shows up.
+2. **One idea per card.** A short headline, 1–4 sentences and one visual. Plain words, and a term gets defined the first time it shows up.
 3. **Simple first, deeper when you want it.** Each lesson covers the core idea. Optional "Go deeper" cards add detail when you want the full picture.
 4. **Check understanding, then come back to it.** Each lesson has 1–3 quiz questions. Ones you miss come back later in a Review queue.
 5. **Room to reflect.** Philosophy and personal development lessons can end with a short prompt you answer in a sentence or two, saved on your phone.
@@ -39,7 +39,7 @@ Always open it from the home-screen icon, not a Safari tab, so your progress is 
 
 ## Topics and course map
 
-Content is organized in four levels: **Category → Course → Lesson (about 5 minutes) → Cards (8–12 per lesson)**. Each of your goals below becomes one course.
+Content is organized in four levels: **Category → Course → Lesson (about 5 minutes) → Cards (12–14 per lesson)**. Each of your goals below becomes one course.
 
 | Category | Courses |
 | --- | --- |
@@ -111,6 +111,13 @@ Each course is one JSON file at `content/courses/<category-id>/<course-id>.json`
 | quiz | Checking understanding | question, options (2–4), answer (index), explanation |
 | reflect | A personal prompt, answer saved on the phone | prompt |
 | recap | End-of-lesson summary | points (3–5) |
+| sort | Telling two ideas apart: put each item in one of two groups | prompt, groups (2), items (3–6: text, group 0 or 1, optional why) |
+| match | Vocabulary: tap a term, then its meaning | prompt (optional), pairs (3–5: left, right) |
+| scenario | Trade-offs and judgment calls: pick what you'd do, see how it plays out | situation, prompt, choices (2–3: text, outcome) |
+
+Quiz, sort, match and scenario cards are exercises: you can't move on until you've finished them. A scenario has no wrong answer, and you can open every choice's outcome.
+
+**Lesson length.** `npm run validate` estimates each lesson's time (reading at ~200 words a minute, plus time for visuals and exercises) and warns when the lesson's `minutes` is 2 or more minutes off. Run `npm run validate -- --times` to see every lesson's estimate. A 5-minute lesson is about 12–14 cards with 2–3 exercises.
 
 **Visual kinds.** These are coded once as React components and animated on entry, so a lesson only describes them. You never draw anything.
 
@@ -315,8 +322,8 @@ lib/
 
 - [x] App icon and manifest (standalone display, theme color)
 - [x] Service worker for offline use
-- [ ] Push to GitHub, deploy on Vercel, open in Safari, Add to Home Screen
-- [ ] Test a full lesson in airplane mode
+- [x] Push to GitHub, deploy on Vercel, open in Safari, Add to Home Screen
+- [x] Test a full lesson in airplane mode
 
 **Phase 5: the rest**
 
@@ -338,16 +345,22 @@ Category id: [e.g. philosophy]
 Course id: [e.g. stoicism]
 Path: [only for path courses: "Building blocks" or "AI Foundations", plus its step number as "order"; otherwise leave "path" out]
 My level: [new to this / some background]
-Length: [4-6] lessons, about 5 minutes each, 8-12 cards per lesson
+Length: [4-6] lessons, about 5 minutes each, 12-14 cards per lesson
 
 Rules:
-- One idea per card. Headlines under 8 words, bodies 1-3 short sentences.
+- One idea per card. Headlines under 8 words, bodies 2-4 short sentences.
 - Plain words. Define any term the first time it appears.
-- Each lesson: an intro card, concept cards with visuals, one real-world
-  example, 1-3 quiz questions, and a recap.
+- Each lesson: an intro card, 4-6 concept cards with visuals, one real-world
+  example, 2 quiz questions, at least one sort or match card, and a recap.
+- Use a "scenario" card for a judgment call or trade-off (great for
+  philosophy, personal development and system design): 2-3 realistic
+  choices, each with an honest outcome, no single "right" answer.
 - Put extra detail in "deeper" cards so the main path stays simple.
 - Philosophy and personal development lessons end with one "reflect" card.
-- Use only these card types: intro, concept, example, deeper, quiz, reflect, recap.
+- Use only these card types: intro, concept, example, deeper, quiz, reflect,
+  recap, sort, match, scenario.
+- Only test ideas the lesson has already taught on the main path, not in
+  "deeper" cards (those can be skipped).
 - Use only these visual kinds: icon, stat, steps, compare, diagram, bars,
   timeline, quote. Icons must be lucide icon names.
 - Write in your own words. Quotes only from public-domain sources.
