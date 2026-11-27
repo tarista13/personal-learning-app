@@ -1,5 +1,6 @@
 // Build-time content access for server components. Validates once and caches.
 import { loadContent, type LoadedContent } from "./load-content";
+import type { Course } from "./schema";
 
 let cache: LoadedContent | null = null;
 
@@ -29,3 +30,26 @@ export function getLesson(courseId: string, lessonId: string) {
 /** Every course/lesson pair, for generateStaticParams. */
 export const getAllLessonParams = () =>
   content().courses.flatMap((c) => c.lessons.map((l) => ({ courseId: c.id, lessonId: l.id })));
+
+export type CategoryCourses = {
+  /** Ordered paths in this category (e.g. "Building blocks"), courses sorted by `order`. */
+  paths: { name: string; courses: Course[] }[];
+  /** Courses outside any path; take them in any order. */
+  courses: Course[];
+};
+
+export function getCategoryCourses(categoryId: string): CategoryCourses {
+  const inCategory = content().courses.filter((c) => c.category === categoryId);
+  const paths = new Map<string, Course[]>();
+  const courses: Course[] = [];
+  for (const c of inCategory) {
+    if (c.path) paths.set(c.path, [...(paths.get(c.path) ?? []), c]);
+    else courses.push(c);
+  }
+  return {
+    paths: [...paths].map(([name, list]) => ({ name, courses: list.sort((a, b) => a.order - b.order) })),
+    courses: courses.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title)),
+  };
+}
+
+export const courseMinutes = (c: Course) => c.lessons.reduce((n, l) => n + l.minutes, 0);

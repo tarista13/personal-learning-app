@@ -5,6 +5,7 @@
   "category": "system-design",
   "order": 2,
   "prerequisites": ["sd-01-how-the-web-works"],
+  "path": "Building blocks",
   "level": "beginner",
   "lessons": [
     {

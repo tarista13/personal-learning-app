@@ -120,6 +120,11 @@ export const Course = z
     category: Id,
     order: z.number().int().nonnegative(),
     prerequisites: z.array(Id).default([]),
+    /**
+     * Optional: the name of an ordered path this course belongs to (e.g. "Building blocks",
+     * "AI Foundations"). Courses in a path are shown as numbered steps, sorted by `order`.
+     */
+    path: Text.optional(),
     level: z.enum(["beginner", "intermediate", "advanced"]),
     lessons: z.array(Lesson).min(1),
   })

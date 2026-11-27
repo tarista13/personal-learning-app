@@ -98,6 +98,8 @@ Each course is one JSON file at `content/courses/<category-id>/<course-id>.json`
 ]
 ```
 
+**Paths.** A course in an ordered path (System Design's "Building blocks" or "AI Foundations") sets `"path"` to the path's name, and `order` is its step number. Explore shows a path's courses as numbered steps. Courses without `path` can be taken in any order. Validation checks that a path stays within one category and that no two of its courses share a step number.
+
 **Card types.** Every card has an `id` and a `type`. `visual` is optional on any text card.
 
 | Type | Use it for | Fields |
@@ -133,6 +135,7 @@ Each course is one JSON file at `content/courses/<category-id>/<course-id>.json`
   "category": "system-design",
   "order": 2,
   "prerequisites": ["sd-01-how-the-web-works"],
+  "path": "Building blocks",
   "level": "beginner",
   "lessons": [
     {
@@ -266,13 +269,14 @@ Build it in five phases. Have Claude Code finish and test one phase at a time. S
 
 ```
 app/
-  page.tsx                      Today
-  explore/page.tsx              Categories
-  explore/[category]/page.tsx   Courses in a category
-  course/[courseId]/page.tsx    Course
-  learn/[courseId]/[lessonId]/page.tsx   Lesson player
-  review/page.tsx               Review
-  progress/page.tsx             Progress + settings
+  (tabs)/                       Route group: screens with the bottom tab bar (URLs unchanged)
+    page.tsx                    Today
+    explore/page.tsx            Categories
+    explore/[category]/page.tsx Courses in a category
+    course/[courseId]/page.tsx  Course
+    review/page.tsx             Review
+    progress/page.tsx           Progress + settings
+  learn/[courseId]/[lessonId]/page.tsx   Lesson player (outside the group, so no tab bar)
   manifest.ts                   Home-screen app manifest
 components/
   cards/                        One component per card type
@@ -296,8 +300,8 @@ lib/
 
 **Phase 2: browsing**
 
-- [ ] Explore, category and course pages, read from `/content` at build time
-- [ ] Bottom tab bar
+- [x] Explore, category and course pages, read from `/content` at build time
+- [x] Bottom tab bar
 
 **Phase 3: progress**
 
@@ -331,6 +335,7 @@ Write a course for my personal learning app as JSON in the format below.
 Course: [title, e.g. Overcome adversity with Stoicism]
 Category id: [e.g. philosophy]
 Course id: [e.g. stoicism]
+Path: [only for path courses: "Building blocks" or "AI Foundations", plus its step number as "order"; otherwise leave "path" out]
 My level: [new to this / some background]
 Length: [4-6] lessons, about 5 minutes each, 8-12 cards per lesson
 

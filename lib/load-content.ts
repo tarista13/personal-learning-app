@@ -105,6 +105,22 @@ export function loadContent(): LoadedContent {
     }
   }
 
+  // Courses in the same path must share a category and have distinct `order` values.
+  const paths = new Map<string, CourseT[]>();
+  for (const course of courses) if (course.path) paths.set(course.path, [...(paths.get(course.path) ?? []), course]);
+  for (const [name, members] of paths) {
+    const categoriesInPath = new Set(members.map((c) => c.category));
+    if (categoriesInPath.size > 1) {
+      errors.push({ file: courseFileById.get(members[0].id)!, message: `path "${name}" spans categories ${[...categoriesInPath].join(", ")}` });
+    }
+    const orders = new Map<number, string>();
+    for (const c of members) {
+      const other = orders.get(c.order);
+      if (other) errors.push({ file: courseFileById.get(c.id)!, message: `path "${name}": order ${c.order} is also used by "${other}"` });
+      orders.set(c.order, c.id);
+    }
+  }
+
   courses.sort((a, b) => a.category.localeCompare(b.category) || a.order - b.order);
   return { categories, courses, errors, warnings };
 }
