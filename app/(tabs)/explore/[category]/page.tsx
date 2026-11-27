@@ -45,7 +45,7 @@ export default async function CategoryPage(props: PageProps<"/explore/[category]
             )}
             {path.courses.map((course) => (
               <li key={course.id}>
-                <CourseRow course={course} step={course.order} />
+                <CourseRow courseId={course.id} subtitle={course.subtitle} step={course.order} />
               </li>
             ))}
           </ol>
@@ -58,7 +58,7 @@ export default async function CategoryPage(props: PageProps<"/explore/[category]
           <ul className="flex flex-col gap-3">
             {courses.map((course) => (
               <li key={course.id}>
-                <CourseRow course={course} />
+                <CourseRow courseId={course.id} subtitle={course.subtitle} />
               </li>
             ))}
           </ul>

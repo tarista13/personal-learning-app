@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { X } from "lucide-react";
 import type { Card } from "@/lib/schema";
+import { cardKey, completeLesson, lessonKey, recordCardView, recordQuizMiss } from "@/lib/progress-core";
+import { updateProgress, usePlayerTime, useProgress } from "@/lib/progress";
 import { IntroCard } from "../cards/IntroCard";
 import { ConceptCard } from "../cards/ConceptCard";
 import { ExampleCard } from "../cards/ExampleCard";
@@ -29,25 +31,63 @@ const SWIPE_VELOCITY = 400;
 /** Taps on these never count as "next/back" taps. */
 const INTERACTIVE = "button, a, input, textarea, select, label, [data-no-nav]";
 
+/**
+ * Waits for saved progress (it only exists on the phone, not during server rendering),
+ * then starts the lesson where you left off.
+ */
 export function LessonPlayer({ lesson }: { lesson: PlayerLesson }) {
+  const progress = useProgress();
+  const accent = { "--accent": lesson.color } as CSSProperties;
+  if (!progress) return <div className="fixed inset-0 bg-white" style={accent} />;
+
+  const saved = progress.lessons[lessonKey(lesson.courseId, lesson.lessonId)];
+  const resumeAt = saved?.lastCardId && !saved.completedAt ? lesson.cards.findIndex((c) => c.id === saved.lastCardId) : 0;
+  return <Player lesson={lesson} initialIndex={Math.max(0, resumeAt)} />;
+}
+
+function Player({ lesson, initialIndex }: { lesson: PlayerLesson; initialIndex: number }) {
   const { cards } = lesson;
-  const [index, setIndex] = useState(0);
+  const key = lessonKey(lesson.courseId, lesson.lessonId);
+  const [index, setIndex] = useState(initialIndex);
   const [direction, setDirection] = useState(1);
   const [done, setDone] = useState(false);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [deeperOpen, setDeeperOpen] = useState<Record<string, boolean>>({});
+  const [sessionMinutes, setSessionMinutes] = useState(0);
   const dragged = useRef(false);
+  const seen = useRef(new Set<string>());
+  const sessionMs = usePlayerTime(!done);
 
   const card = cards[index];
   // You can't move past a quiz until you've answered it.
   const blocked = card.type === "quiz" && quizAnswers[card.id] === undefined;
 
+  // Save your place on every card (and count each card once per session toward today's total).
+  useEffect(() => {
+    if (done) return;
+    const cardId = cards[index].id;
+    const firstView = !seen.current.has(cardId);
+    seen.current.add(cardId);
+    updateProgress((p) => recordCardView(p, key, cardId, new Date(), firstView));
+  }, [done, index, cards, key]);
+
   const next = useCallback(() => {
     if (blocked) return;
     setDirection(1);
-    if (index === cards.length - 1) setDone(true);
-    else setIndex((i) => i + 1);
-  }, [blocked, index, cards.length]);
+    if (index === cards.length - 1) {
+      updateProgress((p) => completeLesson(p, key, new Date()));
+      setSessionMinutes(sessionMs.current / 60_000);
+      setDone(true);
+    } else setIndex((i) => i + 1);
+  }, [blocked, index, cards.length, key, sessionMs]);
+
+  const answerQuiz = (card: Card, choice: number) => {
+    setQuizAnswers((a) => ({ ...a, [card.id]: choice }));
+    // Missed questions come back later in Review.
+    if (card.type === "quiz" && choice !== card.answer) {
+      updateProgress((p) => recordQuizMiss(p, cardKey(lesson.courseId, lesson.lessonId, card.id), new Date()));
+    }
+  };
 
   const back = useCallback(() => {
     if (index === 0) return;
@@ -109,7 +149,7 @@ export function LessonPlayer({ lesson }: { lesson: PlayerLesson }) {
       </header>
 
       {done ? (
-        <LessonComplete lesson={lesson} onRestart={restart} />
+        <LessonComplete lesson={lesson} sessionMinutes={sessionMinutes} onRestart={restart} />
       ) : (
         <div className="relative flex flex-1 overflow-hidden" onClick={onTap}>
           <AnimatePresence initial={false} mode="popLayout" custom={direction}>
@@ -138,7 +178,7 @@ export function LessonPlayer({ lesson }: { lesson: PlayerLesson }) {
                   card={card}
                   cardKey={`${lesson.courseId}/${lesson.lessonId}/${card.id}`}
                   quizAnswer={quizAnswers[card.id]}
-                  onQuizAnswer={(i) => setQuizAnswers((a) => ({ ...a, [card.id]: i }))}
+                  onQuizAnswer={(i) => answerQuiz(card, i)}
                   deeperOpen={!!deeperOpen[card.id]}
                   onDeeperOpen={() => setDeeperOpen((o) => ({ ...o, [card.id]: true }))}
                   onNext={next}

@@ -1,6 +1,7 @@
 // Build-time content access for server components. Validates once and caches.
 import { loadContent, type LoadedContent } from "./load-content";
 import type { Course } from "./schema";
+import type { Catalog } from "./learning";
 
 let cache: LoadedContent | null = null;
 
@@ -53,3 +54,16 @@ export function getCategoryCourses(categoryId: string): CategoryCourses {
 }
 
 export const courseMinutes = (c: Course) => c.lessons.reduce((n, l) => n + l.minutes, 0);
+
+/** A slim copy of all content (no card text) for client components: locking, Continue, Discover, next lesson. */
+export const getCatalog = (): Catalog => ({
+  categories: content().categories,
+  courses: content().courses.map((c) => ({
+    id: c.id,
+    title: c.title,
+    category: c.category,
+    path: c.path,
+    order: c.order,
+    lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, minutes: l.minutes, cardIds: l.cards.map((card) => card.id) })),
+  })),
+});

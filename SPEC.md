@@ -242,7 +242,7 @@ All progress lives in one localStorage entry, `learn-app:v1`, on your phone. Les
   "streak": { "current": 4, "longest": 12, "lastActiveDate": "2026-11-27" },
   "days": { "2026-11-27": { "minutes": 8, "cards": 34 } },
   "lessons": {
-    "sd-02-scaling-basics/load-balancers": { "lastCardId": "lb-4", "completedAt": null }
+    "sd-02-scaling-basics/load-balancers": { "lastCardId": "lb-4", "completedAt": null, "updatedAt": "2026-11-27T08:15:00.000Z" }
   },
   "review": [
     { "card": "sd-02-scaling-basics/load-balancers/lb-5", "due": "2026-11-30", "intervalDays": 3 }
@@ -259,6 +259,7 @@ Rules:
 - **Minutes:** count only time spent in the player, and pause when the app goes to the background.
 - **Review spacing:** a missed quiz question is due the next day. Each correct answer in Review pushes it out 1 → 3 → 7 → 14 → 30 days. A miss sends it back to 1 day.
 - **Backup:** Export downloads this JSON as a file and Import restores it. Deleting the home-screen app erases its data, so export now and then.
+- **Last opened:** each lesson entry also keeps `updatedAt`, the last time it was opened. Continue uses it to pick the most recent lesson, and Discover uses it to find categories you haven't opened lately.
 - **Content updates:** progress is keyed by course, lesson and card ids, so new lessons can be added without touching saved progress.
 
 ## Build plan for Claude Code
@@ -305,10 +306,10 @@ lib/
 
 **Phase 3: progress**
 
-- [ ] `lib/progress.ts`: resume position, lesson complete, streak, minutes
-- [ ] Lesson complete screen
-- [ ] Today screen with the daily goal ring and "done for today" state
-- [ ] Lock System Design and AI Foundations courses until the previous one is done
+- [x] `lib/progress.ts`: resume position, lesson complete, streak, minutes
+- [x] Lesson complete screen
+- [x] Today screen with the daily goal ring and "done for today" state
+- [x] Lock System Design and AI Foundations courses until the previous one is done
 
 **Phase 4: on your phone**
 

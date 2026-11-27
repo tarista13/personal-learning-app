@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
-import { Circle, Clock, Layers, Play, Route } from "lucide-react";
+import { Clock, Layers, Route } from "lucide-react";
 import { courseMinutes, getCategory, getCourse, getCourses } from "@/lib/content";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CourseBody } from "@/components/progress/CourseBody";
 
 export const generateStaticParams = () => getCourses().map((c) => ({ courseId: c.id }));
 
@@ -20,7 +20,6 @@ export default async function CoursePage(props: PageProps<"/course/[courseId]">)
   const course = getCourse(courseId);
   if (!course) notFound();
   const category = getCategory(course.category)!;
-  const first = course.lessons[0];
   // Only prerequisites that have been written yet; a missing one is just a validate warning.
   const buildsOn = course.prerequisites.flatMap((id) => getCourse(id)?.title ?? []);
 
@@ -50,30 +49,7 @@ export default async function CoursePage(props: PageProps<"/course/[courseId]">)
         </p>
       )}
 
-      {/* Phase 3 turns this into "Continue" when a lesson is in progress. */}
-      <Link
-        href={`/learn/${course.id}/${first.id}`}
-        className="mb-8 flex items-center justify-center gap-2 rounded-2xl bg-(--accent) px-5 py-3.5 font-semibold text-white active:scale-[0.98]"
-      >
-        <Play size={18} fill="currentColor" aria-hidden /> Start
-      </Link>
-
-      <h2 className="mb-3 text-lg font-semibold">Lessons</h2>
-      <ol className="flex flex-col divide-y divide-neutral-200 rounded-2xl bg-neutral-100">
-        {course.lessons.map((lesson, i) => (
-          <li key={lesson.id}>
-            <Link href={`/learn/${course.id}/${lesson.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-neutral-200/60">
-              {/* Becomes a checkmark once progress is saved (Phase 3). */}
-              <Circle size={22} className="shrink-0 text-neutral-300" aria-label="Not done yet" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-xs text-neutral-400">Lesson {i + 1}</span>
-                <span className="block font-medium">{lesson.title}</span>
-              </span>
-              <span className="shrink-0 text-sm text-neutral-500 tabular-nums">{lesson.minutes} min</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <CourseBody courseId={course.id} />
     </div>
   );
 }
