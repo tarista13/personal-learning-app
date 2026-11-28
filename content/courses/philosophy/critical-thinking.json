@@ -1,0 +1,700 @@
+{
+  "id": "critical-thinking",
+  "title": "Sharpen Critical Thinking",
+  "subtitle": "Question claims, spot bad arguments, weigh evidence",
+  "category": "philosophy",
+  "order": 1,
+  "prerequisites": [],
+  "level": "beginner",
+  "lessons": [
+    {
+      "id": "questioning",
+      "title": "Questioning Like Socrates",
+      "minutes": 5,
+      "cards": [
+        {
+          "id": "q-1",
+          "type": "intro",
+          "headline": "Why do you believe that?",
+          "body": "Most of what you believe, you never checked yourself. You heard it, read it, or picked it up somewhere. Critical thinking is the habit of asking whether a claim actually deserves your belief.",
+          "visual": { "kind": "icon", "icon": "brain" }
+        },
+        {
+          "id": "q-2",
+          "type": "concept",
+          "headline": "Claims and arguments",
+          "body": "A claim is a statement that can be true or false. An argument is a claim backed by reasons. The reasons are called premises, and the claim they support is the conclusion.",
+          "visual": {
+            "kind": "diagram",
+            "nodes": [
+              { "id": "p1", "label": "Reason 1", "icon": "file-text" },
+              { "id": "p2", "label": "Reason 2", "icon": "file-text" },
+              { "id": "c", "label": "Conclusion", "icon": "flag", "highlight": true }
+            ],
+            "edges": [["p1", "c"], ["p2", "c"]]
+          }
+        },
+        {
+          "id": "q-3",
+          "type": "match",
+          "prompt": "Match each term to its meaning",
+          "pairs": [
+            { "left": "Claim", "right": "Can be true or false" },
+            { "left": "Argument", "right": "Reasons for a conclusion" },
+            { "left": "Premise", "right": "One of the reasons" },
+            { "left": "Conclusion", "right": "What the reasons support" }
+          ]
+        },
+        {
+          "id": "q-4",
+          "type": "concept",
+          "headline": "Socrates asked questions",
+          "body": "In Athens around 400 BC, Socrates tested ideas by asking question after question until weak spots showed. This is now called the Socratic method. He was put on trial for it and, according to Plato, said this in his defense:",
+          "visual": { "kind": "quote", "text": "The unexamined life is not worth living.", "author": "Socrates, in Plato's Apology" }
+        },
+        {
+          "id": "q-5",
+          "type": "deeper",
+          "headline": "Socrates never wrote a word",
+          "body": "Everything we know about him comes from others, mostly his student Plato. The Socrates in Plato's dialogues is partly a literary character, so historians debate which ideas were really his."
+        },
+        {
+          "id": "q-6",
+          "type": "concept",
+          "headline": "Five questions to ask",
+          "body": "You don't need to be an expert to test a claim. You need a few good questions, asked in order.",
+          "visual": {
+            "kind": "steps",
+            "items": ["What exactly is being claimed?", "What's the evidence?", "Where does it come from?", "What else could explain it?", "What would change my mind?"]
+          }
+        },
+        {
+          "id": "q-7",
+          "type": "sort",
+          "prompt": "Can evidence settle it, or is it opinion?",
+          "groups": ["Checkable", "Opinion"],
+          "items": [
+            { "text": "Water boils at 100°C at sea level", "group": 0 },
+            { "text": "Pineapple belongs on pizza", "group": 1 },
+            { "text": "Coffee raises your heart rate", "group": 0, "why": "You can measure it, even if the answer surprises you." },
+            { "text": "That was the best movie of the year", "group": 1, "why": "It depends on taste, so no measurement settles it." },
+            { "text": "This city has more people than that one", "group": 0 }
+          ]
+        },
+        {
+          "id": "q-8",
+          "type": "example",
+          "headline": "The scary health headline",
+          "body": "A post says a common food causes memory loss. Ask the five questions: who studied it, was it one study or many, and was it done in people or in mice? Often a scary fact turns into an early, uncertain finding.",
+          "visual": { "kind": "icon", "icon": "newspaper" }
+        },
+        {
+          "id": "q-9",
+          "type": "quiz",
+          "question": "Which question tests a claim best?",
+          "options": ["Do I like the person who said it?", "What evidence supports it?", "How many people shared it?"],
+          "answer": 1,
+          "explanation": "Who said it and how popular it is don't tell you whether it's true. Evidence does."
+        },
+        {
+          "id": "q-10",
+          "type": "scenario",
+          "situation": "A friend tells you a supplement cured their cold in two days. They're honest and clearly believe it.",
+          "prompt": "What would you do?",
+          "choices": [
+            {
+              "text": "Believe them. They wouldn't lie.",
+              "outcome": "Honest isn't the same as right. Colds usually clear up on their own within a week or so, so they may have taken it just as the cold was ending anyway."
+            },
+            {
+              "text": "Tell them supplements don't work",
+              "outcome": "You might be right, but you don't actually know about this one. Arguing tends to make people dig in, and nobody learns anything."
+            },
+            {
+              "text": "Ask how they'd know it wasn't just the cold running its course",
+              "outcome": "A friendly question that points at another explanation. It's the Socratic move: you're both thinking now, not just defending a side."
+            }
+          ]
+        },
+        {
+          "id": "q-11",
+          "type": "quiz",
+          "question": "Someone says, \"Everyone knows that's true.\" What have they given you?",
+          "options": ["Strong evidence", "A claim about popularity, not evidence", "A logical proof"],
+          "answer": 1,
+          "explanation": "Lots of people believing something is a fact about people, not about the claim. Plenty of things everyone knew turned out to be wrong."
+        },
+        {
+          "id": "q-12",
+          "type": "recap",
+          "points": [
+            "A claim can be true or false; an argument gives reasons for one",
+            "Socrates tested ideas by asking questions",
+            "Ask: what's claimed, what's the evidence, what else could explain it",
+            "Popularity and confidence aren't evidence"
+          ]
+        },
+        {
+          "id": "q-13",
+          "type": "reflect",
+          "prompt": "What's one belief you hold that you've never really checked?"
+        }
+      ]
+    },
+    {
+      "id": "good-arguments",
+      "title": "Good Arguments",
+      "minutes": 5,
+      "cards": [
+        {
+          "id": "a-1",
+          "type": "intro",
+          "headline": "Proof or just likely?",
+          "body": "Some reasons guarantee a conclusion. Most only make it more likely. Knowing which kind you're looking at tells you how sure you're allowed to be.",
+          "visual": { "kind": "icon", "icon": "scale" }
+        },
+        {
+          "id": "a-2",
+          "type": "concept",
+          "headline": "Deductive: the conclusion must follow",
+          "body": "In a deductive argument, if the premises are true, the conclusion has to be true. This classic example goes back to the study of logic Aristotle started.",
+          "visual": {
+            "kind": "steps",
+            "items": ["All humans are mortal", "Socrates is a human", "So Socrates is mortal"]
+          }
+        },
+        {
+          "id": "a-3",
+          "type": "concept",
+          "headline": "Valid isn't the same as true",
+          "body": "An argument is valid when the conclusion follows from the premises. It's sound when it's valid and the premises are actually true. \"All fish can fly, a salmon is a fish, so salmon can fly\" is valid but not sound.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "Valid", "points": ["The logic works", "Premises might be false"] },
+            "right": { "title": "Sound", "points": ["The logic works", "Premises are true too"] }
+          }
+        },
+        {
+          "id": "a-4",
+          "type": "concept",
+          "headline": "Inductive: likely, not certain",
+          "body": "Inductive arguments go from many observations to a general rule. \"The sun has risen every day, so it will rise tomorrow.\" Most of what science and everyday life rely on works this way, so its conclusions are probable rather than guaranteed.",
+          "visual": { "kind": "icon", "icon": "trending-up" }
+        },
+        {
+          "id": "a-5",
+          "type": "sort",
+          "prompt": "Deductive or inductive?",
+          "groups": ["Deductive", "Inductive"],
+          "items": [
+            { "text": "All squares have four sides. This is a square. So it has four sides.", "group": 0 },
+            { "text": "Every swan I've seen is white, so all swans are white", "group": 1 },
+            { "text": "Most people in our survey liked it, so most customers will", "group": 1, "why": "It generalizes from a sample, so it's only likely." },
+            { "text": "If it's a weekday, the shop is open. It's Tuesday. So it's open.", "group": 0, "why": "If both premises are true, the conclusion can't be false." },
+            { "text": "My last three buses were late, so this one will be too", "group": 1 }
+          ]
+        },
+        {
+          "id": "a-6",
+          "type": "concept",
+          "headline": "One black swan",
+          "body": "For centuries Europeans used \"black swan\" to mean something that couldn't exist. Then Dutch sailors found black swans in Australia. A single counterexample, a case that breaks the rule, can sink a general claim built on thousands of sightings.",
+          "visual": {
+            "kind": "timeline",
+            "events": [
+              { "year": "Early 100s", "label": "Roman poet Juvenal calls a good wife as rare as a black swan" },
+              { "year": "1697", "label": "Dutch sailors see black swans in Western Australia" },
+              { "year": "Today", "label": "\"Black swan\" means a surprise nobody expected" }
+            ]
+          }
+        },
+        {
+          "id": "a-7",
+          "type": "deeper",
+          "headline": "Hume's problem of induction",
+          "body": "The philosopher David Hume pointed out that we can't prove the future will resemble the past without assuming it. His answer was not to give up, but to hold beliefs only as firmly as the evidence allows.",
+          "visual": { "kind": "quote", "text": "A wise man, therefore, proportions his belief to the evidence.", "author": "David Hume, 1748" }
+        },
+        {
+          "id": "a-8",
+          "type": "match",
+          "prompt": "Match each term to its meaning",
+          "pairs": [
+            { "left": "Valid", "right": "The conclusion follows" },
+            { "left": "Sound", "right": "Valid, with true premises" },
+            { "left": "Inductive", "right": "Likely, not guaranteed" },
+            { "left": "Counterexample", "right": "A case that breaks the rule" }
+          ]
+        },
+        {
+          "id": "a-9",
+          "type": "quiz",
+          "question": "An argument is valid. What does that tell you?",
+          "options": ["Its conclusion is true", "If its premises are true, its conclusion is too", "Its premises are true"],
+          "answer": 1,
+          "explanation": "Validity is about the logic only. A valid argument with a false premise can still reach a false conclusion."
+        },
+        {
+          "id": "a-10",
+          "type": "scenario",
+          "situation": "A coworker says: \"Our last three product launches were on Mondays and all did well. We should always launch on Mondays.\"",
+          "prompt": "How do you respond?",
+          "choices": [
+            {
+              "text": "Agree. Three for three is a pattern.",
+              "outcome": "Three is a tiny sample. Launches differ in lots of ways, and a few good results in a row can easily be luck."
+            },
+            {
+              "text": "Say the day obviously doesn't matter",
+              "outcome": "That's a claim without evidence too. It might matter. You've just swapped their guess for yours."
+            },
+            {
+              "text": "Ask what else those three launches had in common",
+              "outcome": "The useful question. Maybe they were also the best-prepared launches. Looking for other explanations is how you test an inductive argument."
+            }
+          ]
+        },
+        {
+          "id": "a-11",
+          "type": "quiz",
+          "question": "What does one black swan do to the claim \"all swans are white\"?",
+          "options": ["Weakens it a little", "Proves it false", "Nothing: the exception proves the rule"],
+          "answer": 1,
+          "explanation": "A claim about all swans is broken by a single swan that doesn't fit. That's why one counterexample is so powerful."
+        },
+        {
+          "id": "a-12",
+          "type": "recap",
+          "points": [
+            "Deductive arguments guarantee their conclusion if the premises are true",
+            "Valid means the logic works; sound means the premises are true too",
+            "Inductive arguments make conclusions likely, not certain",
+            "One counterexample can sink a general claim"
+          ]
+        },
+        {
+          "id": "a-13",
+          "type": "reflect",
+          "prompt": "Think of a conclusion you've drawn from just a few experiences. How sure should you really be about it?"
+        }
+      ]
+    },
+    {
+      "id": "fallacies",
+      "title": "Common Fallacies",
+      "minutes": 5,
+      "cards": [
+        {
+          "id": "f-1",
+          "type": "intro",
+          "headline": "Convincing, but wrong",
+          "body": "Some arguments feel persuasive but don't actually support their conclusion. These broken patterns are called fallacies. Once you know their names, you start noticing them everywhere.",
+          "visual": { "kind": "icon", "icon": "triangle-exclamation-point" }
+        },
+        {
+          "id": "f-2",
+          "type": "concept",
+          "headline": "Attack the person (ad hominem)",
+          "body": "Ad hominem is Latin for \"to the person.\" It means attacking whoever made an argument instead of the argument itself. \"Don't listen to her budget plan, she failed math in school\" says nothing about whether the plan works.",
+          "visual": { "kind": "icon", "icon": "user-x" }
+        },
+        {
+          "id": "f-3",
+          "type": "concept",
+          "headline": "The straw man",
+          "body": "A straw man swaps someone's real position for a weaker, exaggerated version that's easier to knock down. It feels like winning, but the actual argument was never answered.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "What they said", "points": ["\"Let's cut the road budget a little\""] },
+            "right": { "title": "What gets attacked", "points": ["\"They want our roads to crumble\""] }
+          }
+        },
+        {
+          "id": "f-4",
+          "type": "concept",
+          "headline": "Only two options (false dilemma)",
+          "body": "A false dilemma presents two choices as the only ones when more exist. \"Either we ban phones in class or students will fail\" ignores every option in between, like phone-free hours.",
+          "visual": { "kind": "icon", "icon": "split" }
+        },
+        {
+          "id": "f-5",
+          "type": "concept",
+          "headline": "Crowds and slippery slopes",
+          "body": "The bandwagon fallacy treats popularity as proof: \"Millions use it, so it must work.\" A slippery slope claims one small step will lead to disaster without showing why each step would follow.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "Bandwagon", "points": ["Popular, so true", "Ignores the evidence"] },
+            "right": { "title": "Slippery slope", "points": ["One step, then disaster", "Skips the links in between"] }
+          }
+        },
+        {
+          "id": "f-6",
+          "type": "match",
+          "prompt": "Match each fallacy to an example",
+          "pairs": [
+            { "left": "Ad hominem", "right": "\"Ignore him, he's a student\"" },
+            { "left": "Straw man", "right": "\"So you want no rules at all?\"" },
+            { "left": "False dilemma", "right": "\"Agree, or you don't care\"" },
+            { "left": "Bandwagon", "right": "\"Everyone's buying it\"" }
+          ]
+        },
+        {
+          "id": "f-7",
+          "type": "example",
+          "headline": "Ads lean on fallacies",
+          "body": "\"Join millions of happy customers\" is a bandwagon appeal. \"Doctors recommend\" works on trust in authority, even when no doctor tested this product. Neither tells you whether the product is any good.",
+          "visual": { "kind": "icon", "icon": "megaphone" }
+        },
+        {
+          "id": "f-8",
+          "type": "sort",
+          "prompt": "Fallacy or fair point?",
+          "groups": ["Fallacy", "Fair point"],
+          "items": [
+            { "text": "Her plan costs more than the budget allows", "group": 1 },
+            { "text": "His idea is dumb because he's young", "group": 0 },
+            { "text": "This study only had ten people, so it's weak evidence", "group": 1, "why": "It criticizes the evidence itself, not the person or a distorted version." },
+            { "text": "A million fans can't be wrong", "group": 0 },
+            { "text": "Either we cut costs or the company dies", "group": 0, "why": "It hides other options, like raising prices or growing sales." }
+          ]
+        },
+        {
+          "id": "f-9",
+          "type": "deeper",
+          "headline": "The fallacy fallacy",
+          "body": "Spotting a fallacy shows an argument is weak, not that its conclusion is false. Someone can argue badly for something true. The right move is to look for better reasons, not to declare the opposite."
+        },
+        {
+          "id": "f-10",
+          "type": "quiz",
+          "question": "\"You can't trust his climate argument. He drives a big truck.\" Which fallacy is this?",
+          "options": ["Ad hominem", "Straw man", "False dilemma"],
+          "answer": 0,
+          "explanation": "It attacks the person's behavior instead of his argument. Even if he's a hypocrite, his reasons could still be right."
+        },
+        {
+          "id": "f-11",
+          "type": "scenario",
+          "situation": "In a group chat you say the city should add more bike lanes. Someone replies: \"So you want to ban cars? Ridiculous.\"",
+          "prompt": "What do you do?",
+          "choices": [
+            {
+              "text": "Fire back that they clearly can't read",
+              "outcome": "Now it's personal on both sides. You've added an ad hominem of your own, and the actual question is gone."
+            },
+            {
+              "text": "Restate your actual point and ask if they disagree with that",
+              "outcome": "This calmly removes the straw man. If they still disagree, you're finally arguing about the real idea."
+            },
+            {
+              "text": "Leave the chat",
+              "outcome": "Sometimes fair, since not every argument is worth it. But the misrepresented version of your view now stands unanswered."
+            }
+          ]
+        },
+        {
+          "id": "f-12",
+          "type": "recap",
+          "points": [
+            "A fallacy is an argument that feels convincing but doesn't hold up",
+            "Ad hominem attacks the person; a straw man attacks a distorted view",
+            "False dilemmas hide options; slippery slopes skip steps",
+            "A weak argument doesn't make its conclusion false"
+          ]
+        },
+        {
+          "id": "f-13",
+          "type": "reflect",
+          "prompt": "Which of these fallacies do you catch yourself using most, and when?"
+        }
+      ]
+    },
+    {
+      "id": "biases",
+      "title": "Biases in Your Own Head",
+      "minutes": 5,
+      "cards": [
+        {
+          "id": "b-1",
+          "type": "intro",
+          "headline": "The trouble starts inside",
+          "body": "Fallacies live in arguments. Biases live in us. A cognitive bias is a mental shortcut that usually saves time but can quietly bend your judgment, and everyone has them.",
+          "visual": { "kind": "icon", "icon": "glasses" }
+        },
+        {
+          "id": "b-2",
+          "type": "concept",
+          "headline": "Seeing what you expect",
+          "body": "Confirmation bias is the pull to notice, remember and favor evidence that supports what you already believe. Francis Bacon described it four hundred years ago.",
+          "visual": {
+            "kind": "quote",
+            "text": "The human understanding when it has once adopted an opinion … draws all things else to support and agree with it.",
+            "author": "Francis Bacon, 1620"
+          }
+        },
+        {
+          "id": "b-3",
+          "type": "concept",
+          "headline": "What comes to mind first",
+          "body": "The availability heuristic means judging how common something is by how easily examples come to mind. Plane crashes make the news, so flying feels dangerous, yet mile for mile driving is far riskier.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "Feels risky", "points": ["Plane crashes", "Rare but vivid"] },
+            "right": { "title": "Is riskier", "points": ["Car trips", "Common, so rarely news"] }
+          }
+        },
+        {
+          "id": "b-4",
+          "type": "concept",
+          "headline": "The first number sticks",
+          "body": "Anchoring is when the first number you see pulls your later judgments toward it. A jacket marked \"was $200, now $99\" feels like a bargain because $200 set the anchor, whatever the jacket is actually worth.",
+          "visual": { "kind": "icon", "icon": "anchor" }
+        },
+        {
+          "id": "b-5",
+          "type": "concept",
+          "headline": "Throwing good after bad",
+          "body": "The sunk cost fallacy is sticking with something because of what you've already put in. Money and time already spent are gone either way, so the only question is whether the next step is worth it.",
+          "visual": { "kind": "icon", "icon": "hourglass" }
+        },
+        {
+          "id": "b-6",
+          "type": "match",
+          "prompt": "Match each bias to what it does",
+          "pairs": [
+            { "left": "Confirmation bias", "right": "Favors what you already think" },
+            { "left": "Availability", "right": "Judges by vivid examples" },
+            { "left": "Anchoring", "right": "Pulled by the first number" },
+            { "left": "Sunk cost", "right": "Stays because of past spending" }
+          ]
+        },
+        {
+          "id": "b-7",
+          "type": "sort",
+          "prompt": "Confirmation bias or sunk cost?",
+          "groups": ["Confirmation", "Sunk cost"],
+          "items": [
+            { "text": "Reading only reviews that agree with what you bought", "group": 0 },
+            { "text": "Finishing a terrible movie because you paid for it", "group": 1 },
+            { "text": "Searching \"why X is good\" instead of \"is X good\"", "group": 0, "why": "The search itself is built to find agreement." },
+            { "text": "Staying on a failing project because of the years already spent", "group": 1 },
+            { "text": "Remembering a psychic's hits and forgetting the misses", "group": 0 }
+          ]
+        },
+        {
+          "id": "b-8",
+          "type": "example",
+          "headline": "Shopping with anchors",
+          "body": "Restaurants sometimes put one very expensive dish at the top of the menu. Few people order it, but it makes everything else look reasonable. Next time you see a big \"original price,\" ask what you'd pay if you'd never seen it.",
+          "visual": { "kind": "icon", "icon": "receipt" }
+        },
+        {
+          "id": "b-9",
+          "type": "deeper",
+          "headline": "Fast and slow thinking",
+          "body": "Psychologist Daniel Kahneman described two modes of thought. One is fast and automatic, and it's where most biases live. The other is slow and effortful, and it can catch them, but only if you deliberately switch it on.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "Fast", "points": ["Automatic", "Cheap", "Where biases live"] },
+            "right": { "title": "Slow", "points": ["Deliberate", "Tiring", "Can check the fast one"] }
+          }
+        },
+        {
+          "id": "b-10",
+          "type": "concept",
+          "headline": "How to push back",
+          "body": "You can't switch biases off, but you can build habits that catch them. The most useful one is to imagine you're wrong and ask why.",
+          "visual": {
+            "kind": "steps",
+            "items": ["Find the best argument against your view", "Ask what evidence would change your mind", "Imagine you're wrong: what's the likeliest reason?", "Ignore what's already spent; judge what's next"]
+          }
+        },
+        {
+          "id": "b-11",
+          "type": "quiz",
+          "question": "You keep paying for a gym you never use because you've already paid for months. That's…",
+          "options": ["Sunk cost", "Anchoring", "Availability"],
+          "answer": 0,
+          "explanation": "The months already paid are gone whether you stay or cancel. The only question is whether next month is worth it."
+        },
+        {
+          "id": "b-12",
+          "type": "scenario",
+          "situation": "You're sure a certain diet is the healthiest. You find a long article that agrees with you completely.",
+          "prompt": "What's your next move?",
+          "choices": [
+            {
+              "text": "Share it. This proves it.",
+              "outcome": "One article that agrees with you is exactly what confirmation bias goes looking for. It may be right, but you haven't tested it."
+            },
+            {
+              "text": "Look for the strongest article that disagrees",
+              "outcome": "The best antidote. If your view survives the best counterargument, you can hold it with more confidence, and if not, you've learned something."
+            },
+            {
+              "text": "Decide nobody can know anything about diets",
+              "outcome": "That swaps one extreme for another. Some diet claims have strong evidence. The goal is to weigh it, not to give up."
+            }
+          ]
+        },
+        {
+          "id": "b-13",
+          "type": "recap",
+          "points": [
+            "Biases are mental shortcuts that can bend your judgment",
+            "Confirmation bias makes you favor what you already believe",
+            "Vivid examples and first numbers pull your estimates",
+            "Ignore sunk costs and judge only what comes next"
+          ]
+        },
+        {
+          "id": "b-14",
+          "type": "reflect",
+          "prompt": "Where might confirmation bias be shaping one of your strongest opinions?"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "Weighing Evidence",
+      "minutes": 5,
+      "cards": [
+        {
+          "id": "e-1",
+          "type": "intro",
+          "headline": "Not all evidence is equal",
+          "body": "A story from a friend, a screenshot and a large study can all be called evidence. They don't deserve the same weight. This lesson is about telling strong evidence from weak.",
+          "visual": { "kind": "icon", "icon": "search" }
+        },
+        {
+          "id": "e-2",
+          "type": "concept",
+          "headline": "Stories versus data",
+          "body": "An anecdote is a single story about what happened to someone. Anecdotes are vivid and memorable, which is why they persuade so well, but one case can't show what usually happens.",
+          "visual": {
+            "kind": "compare",
+            "left": { "title": "Anecdote", "points": ["One case", "Vivid", "Easy to remember"] },
+            "right": { "title": "Data", "points": ["Many cases", "Counted carefully", "Shows what's typical"] }
+          }
+        },
+        {
+          "id": "e-3",
+          "type": "concept",
+          "headline": "Together isn't the same as caused",
+          "body": "When two things rise and fall together, they're correlated. That doesn't mean one causes the other. Ice cream sales and drownings both go up in summer because hot weather drives both.",
+          "visual": {
+            "kind": "diagram",
+            "nodes": [
+              { "id": "heat", "label": "Hot weather", "icon": "sun", "highlight": true },
+              { "id": "ice", "label": "Ice cream sales", "icon": "ice-cream-cone" },
+              { "id": "swim", "label": "Drownings", "icon": "waves-horizontal" }
+            ],
+            "edges": [["heat", "ice"], ["heat", "swim"]]
+          }
+        },
+        {
+          "id": "e-4",
+          "type": "example",
+          "headline": "Chocolate and Nobel Prizes",
+          "body": "In 2012 a doctor showed, half as a joke, that countries eating more chocolate have won more Nobel Prizes per person. The correlation was real. Eating chocolate won't make you a genius; wealthier countries tend to have both.",
+          "visual": { "kind": "icon", "icon": "award" }
+        },
+        {
+          "id": "e-5",
+          "type": "concept",
+          "headline": "Small samples swing wildly",
+          "body": "Flip a fair coin 10 times and getting 7 or more heads is common. Flip it 100 times and getting 70 or more almost never happens. The fewer cases a claim rests on, the more luck can fake a pattern.",
+          "visual": {
+            "kind": "bars",
+            "unit": "%",
+            "items": [
+              { "label": "7+ heads in 10 flips", "value": 17.2 },
+              { "label": "70+ heads in 100 flips", "value": 0.004 }
+            ]
+          }
+        },
+        {
+          "id": "e-6",
+          "type": "concept",
+          "headline": "Check the source",
+          "body": "Before weighing what a source says, look at who's saying it. A source can be honest and still have reasons to lean one way.",
+          "visual": {
+            "kind": "steps",
+            "items": ["Who made it?", "What do they gain if you believe it?", "Can others confirm it?", "Is it recent enough to matter?"]
+          }
+        },
+        {
+          "id": "e-7",
+          "type": "sort",
+          "prompt": "Strong or weak evidence?",
+          "groups": ["Strong", "Weak"],
+          "items": [
+            { "text": "A large study that other teams repeated", "group": 0 },
+            { "text": "A friend's story about one bad flight", "group": 1 },
+            { "text": "A screenshot with no source", "group": 1 },
+            { "text": "Official figures you can look up yourself", "group": 0 },
+            { "text": "A company's own ads about its product", "group": 1, "why": "The source gains if you believe it, so it's not independent." }
+          ]
+        },
+        {
+          "id": "e-8",
+          "type": "deeper",
+          "headline": "Why repeating studies matters",
+          "body": "A single study can be a fluke. In 2015, a large project re-ran 100 published psychology studies and got significant results again in only about a third. Findings that hold up when others repeat them deserve much more trust."
+        },
+        {
+          "id": "e-9",
+          "type": "quiz",
+          "question": "Towns with more firefighters have more fire damage. What's the best explanation?",
+          "options": ["Firefighters cause damage", "Bigger fires bring more firefighters and cause more damage", "It's a coincidence"],
+          "answer": 1,
+          "explanation": "The size of the fire drives both. It's correlation with a hidden third factor, like ice cream and drownings."
+        },
+        {
+          "id": "e-10",
+          "type": "scenario",
+          "situation": "A headline says: \"People who drink red wine live longer.\"",
+          "prompt": "What do you take from it?",
+          "choices": [
+            {
+              "text": "Start drinking a glass a day",
+              "outcome": "That assumes the wine is the cause. The headline only shows a correlation, and acting on it could do more harm than good."
+            },
+            {
+              "text": "Ignore it. Studies say everything.",
+              "outcome": "Easy, but it throws away information. Some correlations do turn out to be causes. The job is to ask the right questions."
+            },
+            {
+              "text": "Ask what else wine drinkers might have in common",
+              "outcome": "Good instinct. If they also tend to earn more or eat better, those could explain the longer lives. Look for studies that account for them."
+            }
+          ]
+        },
+        {
+          "id": "e-11",
+          "type": "quiz",
+          "question": "Which result should you trust more?",
+          "options": ["5 of 6 people improved in a small trial", "520 of 1,000 people improved in a large trial", "They're equally strong"],
+          "answer": 1,
+          "explanation": "The small trial's percentage is bigger, but with six people luck can easily produce it. The large trial tells you much more."
+        },
+        {
+          "id": "e-12",
+          "type": "recap",
+          "points": [
+            "One story can't show what usually happens",
+            "Correlation isn't causation: look for a third factor",
+            "Small samples can fake a pattern by luck",
+            "Check who made a source and what they gain",
+            "Trust findings that others have repeated"
+          ]
+        },
+        {
+          "id": "e-13",
+          "type": "reflect",
+          "prompt": "Where do most of your news and facts come from, and how would that source score on these questions?"
+        }
+      ]
+    }
+  ]
+}
